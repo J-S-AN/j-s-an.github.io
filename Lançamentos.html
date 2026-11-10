@@ -520,6 +520,9 @@
         if (qualidades.includes('FIXO')) {
           badgesHTML += `<span class="badge fixo">FIXO</span>`;
         }
+        if (qualidades.includes('MAIS')) {
+          badgesHTML += `<span class="badge MAIS">+18</span>`;
+        }
         if (qualidades.includes('SD')) {
           badgesHTML += `<span class="badge sd">SD</span>`;
         }
@@ -528,9 +531,6 @@
         }
         if (qualidades.includes('FHD')) {
           badgesHTML += `<span class="badge fhd">FHD</span>`;
-        }
-        if (qualidades.includes('MAIS')) {
-          badgesHTML += `<span class="badge MAIS">+18</span>`;
         }
 
         const epStr = String(ep).trim();
