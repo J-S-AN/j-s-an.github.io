@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Episódios Assistidos</title>
-    <link rel="icon" href="jose.ico" type="jose.ico">
+    <link rel="icon" href="jose.ico" type="image/x-icon">
     <meta name="google-adsense-account" content="ca-pub-8906506021952813">
     <style>
         body {
@@ -15,6 +15,8 @@
             padding: 20px;
             text-align: center;
             min-height: 100vh;
+            box-sizing: border-box;
+            margin: 0;
         }
 
         h1 {
@@ -68,12 +70,26 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 12px;
+            text-align: left;
             transition: transform 0.2s, box-shadow 0.2s;
         }
 
         #lista-episodios-assistidos li:hover {
             transform: translateY(-2px);
             box-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
+        }
+
+        #lista-episodios-assistidos li.vazio {
+            justify-content: center;
+            text-align: center;
+            color: #aaa;
+            font-size: 14px;
+        }
+
+        #lista-episodios-assistidos li.vazio:hover {
+            transform: none;
+            box-shadow: none;
         }
 
         .btn-remover {
@@ -84,6 +100,7 @@
             padding: 6px 10px;
             border-radius: 6px;
             font-size: 14px;
+            flex-shrink: 0;
             transition: background 0.3s;
         }
 
@@ -110,6 +127,7 @@
 
         .btn-carregar {
             display: none;
+            margin: 15px auto 0;
             background: #ffc107;
             color: #000;
             border: none;
@@ -117,7 +135,6 @@
             font-size: 15px;
             cursor: pointer;
             border-radius: 8px;
-            margin-top: 15px;
             transition: background 0.3s, transform 0.2s;
         }
 
@@ -126,7 +143,7 @@
             transform: translateY(-2px);
         }
 
-        p {
+        .versao {
             margin-top: 30px;
             font-size: 14px;
             color: #aaa;
@@ -135,8 +152,6 @@
 </head>
 
 <body>
-
-    
 
     <button class="btn-voltar" onclick="history.back()">⬅️ Voltar</button>
 
@@ -190,6 +205,28 @@
             filtrarEpisodios(filtroAtual);
         }
 
+        function listaFiltrada() {
+            if (filtroAtual === "Todos") return todosOsEpisodios;
+            return todosOsEpisodios.filter(ep => ep.idioma.toLowerCase() === filtroAtual.toLowerCase());
+        }
+
+        // Monta um item da lista sem inserir texto como HTML
+        function criarItem(ep) {
+            const item = document.createElement("li");
+
+            const texto = document.createElement("span");
+            texto.textContent = `${ep.nomeAnime} (${ep.idioma}) - Episódio ${ep.episodio} ✅`;
+
+            const botao = document.createElement("button");
+            botao.className = "btn-remover";
+            botao.textContent = "❌";
+            botao.setAttribute("aria-label", "Remover episódio");
+            botao.addEventListener("click", () => removerEpisodio(ep.chave));
+
+            item.append(texto, botao);
+            return item;
+        }
+
         function filtrarEpisodios(filtro) {
             filtroAtual = filtro;
             episodiosExibidos = 0;
@@ -197,14 +234,18 @@
             document.querySelectorAll(".btn-filtro").forEach(btn => btn.classList.remove("ativo"));
             document.getElementById(`btn-${filtro.toLowerCase()}`).classList.add("ativo");
 
-            let episodiosFiltrados = todosOsEpisodios;
-            if (filtro !== "Todos") {
-                episodiosFiltrados = todosOsEpisodios.filter(ep => ep.idioma.toLowerCase() === filtro.toLowerCase());
-            }
+            const episodiosFiltrados = listaFiltrada();
 
             if (episodiosFiltrados.length === 0) {
-                document.getElementById("lista-episodios-assistidos").innerHTML =
-                    `<p>Nenhum episódio encontrado para ${filtro}.</p>`;
+                const mensagem = filtro === "Todos"
+                    ? "Nenhum episódio assistido ainda."
+                    : `Nenhum episódio encontrado para ${filtro}.`;
+                const lista = document.getElementById("lista-episodios-assistidos");
+                lista.innerHTML = "";
+                const item = document.createElement("li");
+                item.className = "vazio";
+                item.textContent = mensagem;
+                lista.appendChild(item);
                 document.getElementById("btn-carregar-mais").style.display = "none";
                 return;
             }
@@ -213,48 +254,49 @@
         }
 
         function mostrarEpisodios(lista) {
-            let listaAssistidos = document.getElementById("lista-episodios-assistidos");
+            const listaAssistidos = document.getElementById("lista-episodios-assistidos");
             listaAssistidos.innerHTML = "";
 
-            let total = lista.length;
-            let maxExibir = Math.min(LIMITE_INICIAL, total);
+            const total = lista.length;
+            const maxExibir = Math.min(LIMITE_INICIAL, total);
             episodiosExibidos = maxExibir;
 
-            lista.slice(0, maxExibir).forEach(ep => {
-                let item = document.createElement("li");
-                item.innerHTML = `${ep.nomeAnime} (${ep.idioma}) - Episódio ${ep.episodio} ✅
-          <button class="btn-remover" onclick="removerEpisodio('${ep.chave}')">❌</button>`;
-                listaAssistidos.appendChild(item);
-            });
+            lista.slice(0, maxExibir).forEach(ep => listaAssistidos.appendChild(criarItem(ep)));
 
             document.getElementById("btn-carregar-mais").style.display = total > maxExibir ? "block" : "none";
         }
 
         function carregarMais() {
-            let listaAssistidos = document.getElementById("lista-episodios-assistidos");
-            let episodiosFiltrados = todosOsEpisodios.filter(ep => filtroAtual === "Todos" || ep.idioma.toLowerCase() === filtroAtual.toLowerCase());
+            const listaAssistidos = document.getElementById("lista-episodios-assistidos");
+            const episodiosFiltrados = listaFiltrada();
 
-            let maxExibir = Math.min(episodiosExibidos + 100, episodiosFiltrados.length);
-            episodiosFiltrados.slice(episodiosExibidos, maxExibir).forEach(ep => {
-                let item = document.createElement("li");
-                item.innerHTML = `${ep.nomeAnime} (${ep.idioma}) - Episódio ${ep.episodio} ✅
-          <button class="btn-remover" onclick="removerEpisodio('${ep.chave}')">❌</button>`;
-                listaAssistidos.appendChild(item);
-            });
+            const maxExibir = Math.min(episodiosExibidos + 100, episodiosFiltrados.length);
+            episodiosFiltrados.slice(episodiosExibidos, maxExibir)
+                .forEach(ep => listaAssistidos.appendChild(criarItem(ep)));
 
             episodiosExibidos = maxExibir;
-            document.getElementById("btn-carregar-mais").style.display = episodiosExibidos < episodiosFiltrados.length ? "block" : "none";
+            document.getElementById("btn-carregar-mais").style.display =
+                episodiosExibidos < episodiosFiltrados.length ? "block" : "none";
         }
 
         function removerEpisodio(chave) {
+            if (!confirm("Remover este episódio do histórico?")) return;
+
+            const jaExibidos = episodiosExibidos;
             localStorage.removeItem(chave);
             carregarEpisodiosAssistidos();
+
+            // Mantém a quantidade de itens que a pessoa já tinha aberto
+            const total = listaFiltrada().length;
+            while (episodiosExibidos < Math.min(jaExibidos, total)) {
+                carregarMais();
+            }
         }
 
         document.addEventListener("DOMContentLoaded", carregarEpisodiosAssistidos);
     </script>
 
-    <p>Versão 4.0</p>
+    <p class="versao">Versão 4.0</p>
 
     <script>(function(s){s.dataset.zone='10263011',s.src='https://gizokraijaw.net/vignette.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
 

@@ -7,6 +7,7 @@
     <title>Doação - JSY ANIME</title>
     <link rel="icon" href="jose.ico" type="image/x-icon">
     <meta property="og:title" content="Doação - JSY ANIME">
+    <meta property="og:description" content="Apoie o JSY ANIME com uma doação via Pix.">
     <meta property="og:image" content="https://j-s-fo.github.io/foto/JOSE%20STATUS%20ANIME.png">
     <meta property="og:url" content="https://bit.ly/JSY-ANIME">
     <meta property="og:type" content="website">
@@ -15,10 +16,16 @@
 
     <style>
         body {
-            font-family: Poppins;
+            font-family: Poppins, Arial, sans-serif;
             background: #020617;
             color: white;
             margin: 0;
+        }
+
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
         }
 
         .container {
@@ -49,10 +56,19 @@
             border: 1px solid #111827
         }
 
+        .widget iframe {
+            width: 100%;
+            border: 0;
+        }
+
         .grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 25px
+        }
+
+        .grid>.card {
+            min-width: 0;
         }
 
         @media(max-width:900px) {
@@ -224,21 +240,13 @@
             </ul>
         </nav>
         <style>
-            body {
-                margin: 0;
-                font-family: Arial, sans-serif;
-                color: #fff;
-            }
-
             .menu {
                 display: flex;
                 justify-content: space-between;
                 align-items: center;
                 background-color: #1a1a1a;
                 padding: 10px 20px;
-                position: sticky;
-                top: 0;
-                z-index: 1000;
+                position: relative;
             }
 
             .logo {
@@ -338,8 +346,8 @@
         <div class="card">
             <h1>🎯 Meta do JSY</h1>
             <div class="widget">
-                <iframe src="https://widget.livepix.gg/embed/9d4247a1-9f2e-4838-8ffc-59f9e93f9d60" width="800"
-                    height="200" frameborder="0"></iframe>
+                <iframe title="Meta do JSY" src="https://widget.livepix.gg/embed/9d4247a1-9f2e-4838-8ffc-59f9e93f9d60"
+                    width="800" height="200" frameborder="0"></iframe>
             </div>
         </div>
 
@@ -347,25 +355,27 @@
             <div class="card">
                 <h1>🏆 Ranking</h1>
                 <div class="widget">
-                    <iframe src="https://widget.livepix.gg/embed/f480f0a1-f9df-4ed2-9bd3-9275cbede18b" width="400"
+                    <iframe title="Ranking de apoiadores"
+                        src="https://widget.livepix.gg/embed/f480f0a1-f9df-4ed2-9bd3-9275cbede18b" width="400"
                         height="600" frameborder="0"></iframe>
                 </div>
             </div>
 
             <div class="card">
                 <h1>🔥 Últimos Incentivos</h1>
-            <div class="widget">
-                <iframe src="https://widget.livepix.gg/embed/2d95cf1c-7141-4159-b15e-b05379ddb18e" width="400"
-                    height="600" frameborder="0"></iframe>
-            </div>
+                <div class="widget">
+                    <iframe title="Últimos incentivos"
+                        src="https://widget.livepix.gg/embed/2d95cf1c-7141-4159-b15e-b05379ddb18e" width="400"
+                        height="600" frameborder="0"></iframe>
+                </div>
             </div>
         </div>
 
         <div class="card">
             <h1>💖 Apoiar</h1>
-                <a class="btn" href="https://livepix.gg/josestatusyt" target="_blank">
-                    Doar via Pix
-                </a>
+            <a class="btn" href="https://livepix.gg/josestatusyt" target="_blank" rel="noopener noreferrer">
+                Doar via Pix
+            </a>
         </div>
 
     </div>
@@ -374,14 +384,18 @@
         <!-- Exemplo de inclusão do rodapé com JavaScript -->
         <script>
             fetch('footer.html')
-                .then(response => response.text())
+                .then(response => {
+                    if (!response.ok) throw new Error(response.status);
+                    return response.text();
+                })
                 .then(data => {
                     document.body.insertAdjacentHTML('beforeend', data);
-                });
+                })
+                .catch(error => console.error('Rodapé não carregou:', error));
         </script>
     </div>
 
-    <script>(function(s){s.dataset.zone='10964953',s.src='https://n6wxm.com/vignette.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
+    <script>(function (s) { s.dataset.zone = '10964953', s.src = 'https://n6wxm.com/vignette.min.js' })([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
 
     <!-- LivePix Alert Overlay FULLSCREEN -->
     <script src="LivePix.js"></script>

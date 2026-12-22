@@ -5,6 +5,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>JSY ANIME</title>
+    <meta name="description" content="JSY ANIME: calendário de hoje, lançamentos e os últimos animes adicionados.">
     <link rel="icon" href="jose.ico" type="image/x-icon" />
     <meta name="monetag" content="715066c110417d014e12c391ed2a2c18">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
@@ -37,14 +38,11 @@
 
         .logo a {
             color: inherit;
-            /* mantém a cor original */
             text-decoration: none;
-            /* remove sublinhado */
         }
 
         .logo a:hover {
             opacity: 0.8;
-            /* opcional: efeito no hover */
         }
 
         .menu-links {
@@ -65,11 +63,19 @@
             color: #1dd1a1;
         }
 
+        .menu-links a.inicio {
+            color: #ff0000;
+        }
+
         .menu-toggle {
             display: none;
             font-size: 28px;
             color: #fff;
             cursor: pointer;
+            background: none;
+            border: none;
+            padding: 0;
+            line-height: 1;
         }
 
         @media (max-width: 768px) {
@@ -147,6 +153,12 @@
             text-align: center;
         }
 
+        /* Mensagem de carregando / erro / vazio */
+        .aviso-secao {
+            color: #aaa;
+            padding: 10px 0;
+        }
+
         /* CALENDÁRIO */
         #calendario {
             display: flex;
@@ -165,7 +177,6 @@
             flex: 0 0 auto;
         }
 
-        /* Ajusta a imagem no calendário para respeitar proporção */
         #calendario .card img {
             aspect-ratio: auto;
             width: 100%;
@@ -181,7 +192,6 @@
             gap: 20px;
         }
 
-        /* Ajusta a imagem na lista de anime para respeitar proporção */
         #lista-anime .card img {
             aspect-ratio: auto;
             width: 100%;
@@ -190,7 +200,7 @@
             transition: transform 0.3s ease;
         }
 
-        /* LANÇAMENTOS - permanece igual */
+        /* LANÇAMENTOS */
         #lancamentos {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(clamp(200px, 40vw, 280px), 1fr));
@@ -209,7 +219,6 @@
                 grid-template-columns: repeat(2, 1fr);
             }
         }
-
 
         .footer {
             background-color: #111;
@@ -361,7 +370,7 @@
             border-radius: 4px;
         }
 
-        /* NOVO MENU DE LINKS */
+        /* MENU DE LINKS DO RODAPÉ */
         .footer-menu {
             margin: 10px 0 15px;
         }
@@ -387,7 +396,6 @@
         }
 
         .anuncio {
-
             color: #00ffea;
             text-align: center;
             padding: 12px 10px;
@@ -397,9 +405,7 @@
 
         .anuncio a {
             color: #ff0000;
-            text-decoration: underline;
             text-decoration: none;
-            /* remove sublinhado */
         }
 
         /* ===== BADGE STATUS (CALENDÁRIO) ===== */
@@ -409,7 +415,6 @@
             overflow: hidden;
         }
 
-        /* badge base */
         .badge2 {
             position: absolute;
             top: 8px;
@@ -424,7 +429,6 @@
             box-shadow: 0 2px 6px rgba(0, 0, 0, .6);
         }
 
-        /* status */
         .badge2.pausado {
             background: #ff0000;
             color: #000000;
@@ -470,9 +474,10 @@
         <div class="logo">
             <a href="/" class="logo-link">JSY ANIME</a>
         </div>
-        <div class="menu-toggle" id="menu-toggle">&#9776;</div>
+        <button type="button" class="menu-toggle" id="menu-toggle" aria-label="Abrir menu" aria-expanded="false"
+            aria-controls="menu-links">&#9776;</button>
         <ul class="menu-links" id="menu-links">
-            <li><a href="/" style="color: #ff0000;">🏠 Início</a></li>
+            <li><a href="/" class="inicio">🏠 Início</a></li>
             <li><a href="calendario.html">📅 Calendário</a></li>
             <li><a href="Lançamentos.html">🎬 Lançamentos</a></li>
             <li><a href="em-breve.html">⏳ Em Breve</a></li>
@@ -484,8 +489,9 @@
 
     <div class="anuncio">
         📢 <strong> JSY ANIME EM LANÇAMENTO 🎬</strong> — Receba Lançamento no
-        <a href="https://whatsapp.com/channel/0029VakjTxcG8l5DQWBcKO3O" target="_blank">WhatsApp</a> ou
-        <a href="https://t.me/+khy33-_eaUsxYjgx" target="_blank">Telegram</a>
+        <a href="https://whatsapp.com/channel/0029VakjTxcG8l5DQWBcKO3O" target="_blank"
+            rel="noopener noreferrer">WhatsApp</a> ou
+        <a href="https://t.me/+khy33-_eaUsxYjgx" target="_blank" rel="noopener noreferrer">Telegram</a>
     </div>
 
     <!-- CALENDÁRIO -->
@@ -495,7 +501,9 @@
     </div>
 
     <div class="anuncio">
-        ❗ <strong> AVISO</strong> A player byss foi bloqueador com isso avisa no <a href="Corrigir-Episodio.html" target="_blank">🛠️ Corrigir Episódio</a> eu sabem qual anime tever problemas
+        ❗ <strong>AVISO:</strong> O player Byss foi bloqueado. Avise em
+        <a href="Corrigir-Episodio.html" target="_blank" rel="noopener">🛠️ Corrigir Episódio</a>
+        qual anime teve problema, para eu poder corrigir.
     </div>
 
     <div class="section">
@@ -512,8 +520,106 @@
 
     <script>
         /* ================= MENU ================= */
-        document.getElementById("menu-toggle").onclick = () =>
-            document.getElementById("menu-links").classList.toggle("active");
+        (function () {
+            const botao = document.getElementById("menu-toggle");
+            const links = document.getElementById("menu-links");
+            botao.addEventListener("click", () => {
+                const aberto = links.classList.toggle("active");
+                botao.setAttribute("aria-expanded", aberto ? "true" : "false");
+            });
+        })();
+
+        /* ================= FUNÇÕES AUXILIARES ================= */
+
+        // Lê a resposta da planilha do Google (formato gviz) e devolve o JSON
+        function lerGviz(txt) {
+            const m = txt.match(/setResponse\(([\s\S]*)\);?\s*$/);
+            if (!m) throw new Error("Formato inesperado da planilha");
+            return JSON.parse(m[1]);
+        }
+
+        // Mostra uma mensagem simples dentro de uma seção
+        function mostrarAviso(el, texto) {
+            el.innerHTML = "";
+            const d = document.createElement("div");
+            d.className = "aviso-secao";
+            d.textContent = texto;
+            el.appendChild(d);
+        }
+
+        // Só aceita links http(s) ou relativos (evita "javascript:" vindo da planilha)
+        function linkSeguro(link) {
+            if (!link) return "";
+            const l = String(link).trim();
+            if (/^(https?:\/\/|\/|\.\/|[\w\-%À-ÿ]+\.html)/i.test(l)) return l;
+            return "";
+        }
+
+        function criarElemento(tag, classe, texto) {
+            const e = document.createElement(tag);
+            if (classe) e.className = classe;
+            if (texto !== undefined) e.textContent = texto;
+            return e;
+        }
+
+        function criarImagem(src, alt) {
+            const img = document.createElement("img");
+            img.src = src || "";
+            img.alt = alt || "";
+            img.loading = "lazy";
+            return img;
+        }
+
+        /* ================= CARD: CALENDÁRIO / LISTA ================= */
+        function criarCardSimples({ img, titulo, link, status = "ativo", idioma = "" }) {
+            const href = linkSeguro(link);
+            if (!titulo || !href) return null;
+
+            const a = document.createElement("a");
+            a.href = href;
+            a.className = "card";
+
+            const statusTxt = String(status || "ativo");
+            if (statusTxt.toLowerCase() !== "ativo") {
+                const statusClass = statusTxt.toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9\-]/g, "");
+                a.appendChild(criarElemento("div", "badge2 " + statusClass, statusTxt));
+            }
+
+            if (String(idioma).toUpperCase() === "DUB") {
+                a.appendChild(criarElemento("div", "badge-dub", "DUB"));
+            }
+
+            a.appendChild(criarImagem(img, titulo));
+            a.appendChild(criarElemento("div", "card-content", titulo));
+            return a;
+        }
+
+        /* ================= CARD: LANÇAMENTOS ================= */
+        function criarCardLancamento({ img, titulo, link, qualidade = [], dublado = false }) {
+            const href = linkSeguro(link);
+            if (!titulo || !href) return null;
+
+            const a = document.createElement("a");
+            a.href = href;
+            a.rel = "noopener";
+            a.className = "card";
+
+            const badges = criarElemento("div", "quality-badges");
+            if (qualidade.includes("FIXO")) badges.appendChild(criarElemento("span", "badge fixo", "FIXO"));
+            if (qualidade.includes("MAIS")) badges.appendChild(criarElemento("span", "badge MAIS", "+18"));
+            if (qualidade.includes("SD")) badges.appendChild(criarElemento("span", "badge sd", "SD"));
+            if (qualidade.includes("HD")) badges.appendChild(criarElemento("span", "badge hd", "HD"));
+            if (qualidade.includes("FHD")) badges.appendChild(criarElemento("span", "badge fhd", "FHD"));
+
+            const idioma = criarElemento("div", "language-badge");
+            if (dublado) idioma.appendChild(criarElemento("span", "badge dub", "DUB"));
+
+            const conteudo = criarElemento("div", "card-content");
+            conteudo.appendChild(criarElemento("p", "titulo", titulo));
+
+            a.append(badges, idioma, criarImagem(img, titulo), conteudo);
+            return a;
+        }
 
         /* ================= CALENDÁRIO ================= */
         (function () {
@@ -522,136 +628,117 @@
             const hoje = dias[new Date().getDay()];
             const url = "https://docs.google.com/spreadsheets/d/1QPSqwuXb-2De4SvQ3WuJVbQbWMtPsv3SxjTeGtpuTVo/gviz/tq?tqx=out:json&sheet=calendario";
 
-            fetch(url)
-                .then(r => r.text())
-                .then(txt => {
-                    const json = JSON.parse(txt.substr(47).slice(0, -2));
-                    const rows = json.table.rows.filter(r => r.c[0]?.v === hoje);
+            mostrarAviso(el, "Carregando...");
 
-                    if (!rows.length) {
-                        el.innerHTML = "<div style='color:#aaa'>Nenhum anime hoje.</div>";
-                        return;
-                    }
+            fetch(url)
+                .then(r => {
+                    if (!r.ok) throw new Error(r.status);
+                    return r.text();
+                })
+                .then(txt => {
+                    const json = lerGviz(txt);
+                    const rows = (json.table.rows || []).filter(r => r.c && r.c[0]?.v === hoje);
+
+                    el.innerHTML = "";
 
                     rows.forEach(r => {
-                        el.appendChild(criarCardSimples({
+                        const card = criarCardSimples({
                             img: r.c[2]?.v,
                             titulo: r.c[1]?.v,
                             link: r.c[3]?.v,
-                            status: r.c[4]?.v
-                                ?.toString()
-                                .trim() || "ativo",
-
-                            idioma: r.c[5]?.v
-                                ?.toString()
-                                .trim() || ""
-                        }));
+                            status: r.c[4]?.v?.toString().trim() || "ativo",
+                            idioma: r.c[5]?.v?.toString().trim() || ""
+                        });
+                        if (card) el.appendChild(card);
                     });
 
-                    let i = 0;
                     const cards = el.querySelectorAll(".card");
-                    const step = cards[0].offsetWidth + 15;
+                    if (!cards.length) {
+                        mostrarAviso(el, "Nenhum anime hoje.");
+                        return;
+                    }
+
+                    // Rolagem automática: só se os cards não couberem na tela e sem atrapalhar o toque
+                    let i = 0;
+                    let pausado = false;
+                    ["mouseenter", "touchstart", "focusin"].forEach(ev =>
+                        el.addEventListener(ev, () => { pausado = true; }, { passive: true }));
+                    ["mouseleave", "touchend", "focusout"].forEach(ev =>
+                        el.addEventListener(ev, () => { pausado = false; }, { passive: true }));
 
                     setInterval(() => {
+                        if (pausado || document.hidden) return;
+                        if (el.scrollWidth <= el.clientWidth) return;
+                        const step = cards[0].offsetWidth + 15;
                         i = (i + 1) % cards.length;
                         el.scrollTo({ left: i * step, behavior: "smooth" });
                     }, 2500);
+                })
+                .catch(err => {
+                    console.error("Calendário não carregou:", err);
+                    mostrarAviso(el, "Não foi possível carregar o calendário. Tente novamente mais tarde.");
                 });
         })();
 
-        /* ================= CARD: CALENDÁRIO / LISTA ================= */
-        function criarCardSimples({ img, titulo, link, status = "ativo", idioma = "" }) {
-            const a = document.createElement("a");
-            a.href = link;
-            a.className = "card";
-
-            const statusClass = status
-                ? status.toLowerCase().replace(/\s+/g, '-')
-                : '';
-
-            const badgeStatus = status.toLowerCase() !== "ativo"
-                ? `<div class="badge2 ${statusClass}">${status}</div>`
-                : "";
-
-            const badgeDub = idioma.toUpperCase() === "DUB"
-                ? `<div class="badge-dub">DUB</div>`
-                : "";
-
-            a.innerHTML = `
-        ${badgeStatus}
-        ${badgeDub}
-        <img src="${img}" alt="${titulo}">
-        <div class="card-content">${titulo}</div>
-    `;
-
-            return a;
-        }
-
-
         /* ================= LANÇAMENTOS ================= */
-        function criarCardLancamento({ img, titulo, link, qualidade = [], dublado = false }) { let badgesQualidade = ""; let badgeIdioma = "";
-        if (qualidade.includes("FIXO")) badgesQualidade += `<span class="badge fixo">FIXO</span>`;
-        if (qualidade.includes("MAIS")) badgesQualidade += `<span class="badge MAIS">+18</span>`;
-        if (qualidade.includes("SD")) badgesQualidade += `<span class="badge sd">SD</span>`;
-        if (qualidade.includes("HD")) badgesQualidade += `<span class="badge hd">HD</span>`;
-        if (qualidade.includes("FHD")) badgesQualidade += `<span class="badge fhd">FHD</span>`;
-        if (dublado) badgeIdioma = `<span class="badge dub">DUB</span>`; const a = document.createElement("a"); a.href = link; a.rel = "noopener"; a.className = "card"; a.innerHTML = ` <div class="quality-badges">${badgesQualidade}</div> <div class="language-badge">${badgeIdioma}</div> <img src="${img}" alt="${titulo}"> <div class="card-content"> <p class="titulo">${titulo}</p> </div> `; return a; }
-
         (function () {
             const el = document.getElementById("lancamentos");
             const url = "https://docs.google.com/spreadsheets/d/1QPSqwuXb-2De4SvQ3WuJVbQbWMtPsv3SxjTeGtpuTVo/gviz/tq?tqx=out:json&sheet=lancamento";
 
-            fetch(url)
-                .then(r => r.text())
-                .then(txt => {
+            mostrarAviso(el, "Carregando...");
 
-                    const rows = JSON.parse(txt.substr(47).slice(0, -2)).table.rows.reverse();
+            fetch(url)
+                .then(r => {
+                    if (!r.ok) throw new Error(r.status);
+                    return r.text();
+                })
+                .then(txt => {
+                    const rows = (lerGviz(txt).table.rows || []).filter(r => r.c).reverse();
+
+                    const lerQualidade = row => row.c[6]?.v
+                        ? String(row.c[6].v).toUpperCase().split(",").map(q => q.trim())
+                        : [];
 
                     const fixos = [];
                     const normais = [];
 
                     rows.forEach(row => {
-
-                        const qualidade = row.c[6]?.v
-                            ? row.c[6].v.toUpperCase().split(",").map(q => q.trim())
-                            : [];
-
-                        if (qualidade.includes("FIXO")) {
-                            fixos.push(row);
-                        } else {
-                            normais.push(row);
-                        }
+                        if (lerQualidade(row).includes("FIXO")) fixos.push(row);
+                        else normais.push(row);
                     });
 
                     const rowsOrdenadas = [...fixos, ...normais].slice(0, 20);
 
-                    rowsOrdenadas.forEach(row => {
+                    el.innerHTML = "";
 
+                    rowsOrdenadas.forEach(row => {
                         const nome = row.c[1]?.v || "";
                         const ep = row.c[2]?.v;
-                        const idioma = (row.c[3]?.v || "").toLowerCase();
-
-                        const qualidade = row.c[6]?.v
-                            ? row.c[6].v.toUpperCase().split(",").map(q => q.trim())
-                            : [];
-
+                        const idioma = String(row.c[3]?.v || "").toLowerCase();
                         const finalTxt = row.c[5]?.v === "Final" ? " Final" : "";
 
-                        let titulo =
+                        const titulo =
                             ep === "Filme"
                                 ? `${nome} - Filme`
                                 : ep
                                     ? `${nome} - Episódio ${ep}${finalTxt}`
                                     : `${nome}${finalTxt}`;
 
-                        el.appendChild(criarCardLancamento({
+                        const card = criarCardLancamento({
                             img: row.c[0]?.v,
-                            titulo,
+                            titulo: nome ? titulo : "",
                             link: row.c[4]?.v,
-                            qualidade,
+                            qualidade: lerQualidade(row),
                             dublado: idioma.includes("dublado")
-                        }));
+                        });
+                        if (card) el.appendChild(card);
                     });
+
+                    if (!el.children.length) mostrarAviso(el, "Nenhum lançamento por enquanto.");
+                })
+                .catch(err => {
+                    console.error("Lançamentos não carregaram:", err);
+                    mostrarAviso(el, "Não foi possível carregar os lançamentos. Tente novamente mais tarde.");
                 });
         })();
 
@@ -660,39 +747,62 @@
             const el = document.getElementById("lista-anime");
             const url = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSioAlFGQbJ-9pSAM0oux7B6ppVzWjBmJU2meX0fK2f7pSIyhr3Ymw0yC5SXyqORNok9mr_oVw7hBhg/pub?gid=0&single=true&output=csv";
 
+            mostrarAviso(el, "Carregando...");
+
             fetch(url)
-                .then(r => r.text())
+                .then(r => {
+                    if (!r.ok) throw new Error(r.status);
+                    return r.text();
+                })
                 .then(csv => {
                     Papa.parse(csv, {
                         header: true,
+                        skipEmptyLines: true,
                         complete: res => {
-                            res.data.reverse().slice(0, 10).forEach(anime => {
-                                el.appendChild(criarCardSimples({
-                                    img: anime.capa,
-                                    titulo: anime.nome,
-                                    link: anime.link
-                                }));
-                            });
+                            el.innerHTML = "";
+
+                            res.data
+                                .filter(anime => anime.nome && anime.link)
+                                .reverse()
+                                .slice(0, 10)
+                                .forEach(anime => {
+                                    const card = criarCardSimples({
+                                        img: anime.capa,
+                                        titulo: anime.nome,
+                                        link: anime.link
+                                    });
+                                    if (card) el.appendChild(card);
+                                });
+
+                            if (!el.children.length) mostrarAviso(el, "Nenhum anime para mostrar.");
                         }
                     });
+                })
+                .catch(err => {
+                    console.error("Lista de animes não carregou:", err);
+                    mostrarAviso(el, "Não foi possível carregar a lista. Tente novamente mais tarde.");
                 });
         })();
     </script>
 
     <br>
     <div id="frame" style="width: 100%;margin: auto;position: relative; z-index: 99998;">
-        <iframe data-aa='2409970' src='//acceptable.a-ads.com/2409970/?size=Adaptive'
-            style='border:0; padding:0; width:70%; height:auto; overflow:hidden;display: block;margin: auto'></iframe>
+        <iframe title="Publicidade" data-aa='2409970' src='//acceptable.a-ads.com/2409970/?size=Adaptive'
+            style='border:0; padding:0; width:70%; height:150px; overflow:hidden;display: block;margin: auto'></iframe>
     </div><br>
 
     <div>
-        <!-- Exemplo de inclusão do rodapé com JavaScript -->
+        <!-- Inclusão do rodapé com JavaScript -->
         <script>
             fetch('footer.html')
-                .then(response => response.text())
+                .then(response => {
+                    if (!response.ok) throw new Error(response.status);
+                    return response.text();
+                })
                 .then(data => {
                     document.body.insertAdjacentHTML('beforeend', data);
-                });
+                })
+                .catch(error => console.error('Rodapé não carregou:', error));
         </script>
     </div>
 
