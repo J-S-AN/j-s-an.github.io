@@ -5,8 +5,10 @@
     <meta charset="UTF-8">
     <title>Calendário Semanal - JSY ANIME</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Calendário semanal do JSY ANIME: veja os animes de cada dia da semana.">
     <link rel="icon" href="jose.ico" type="image/x-icon">
     <meta property="og:title" content="Calendário Semanal - JSY ANIME">
+    <meta property="og:description" content="Veja os animes de cada dia da semana no JSY ANIME.">
     <meta property="og:image" content="https://j-s-an.github.io/anime/jose.ico">
     <meta property="og:url" content="https://bit.ly/JSY-ANIME">
     <meta property="og:type" content="website">
@@ -41,14 +43,11 @@
 
         .logo a {
             color: inherit;
-            /* mantém a cor original */
             text-decoration: none;
-            /* remove sublinhado */
         }
 
         .logo a:hover {
             opacity: 0.8;
-            /* opcional: efeito no hover */
         }
 
         .menu-toggle {
@@ -56,6 +55,10 @@
             font-size: 26px;
             color: #fff;
             cursor: pointer;
+            background: none;
+            border: none;
+            padding: 0;
+            line-height: 1;
         }
 
         .menu-links {
@@ -75,6 +78,10 @@
 
         .menu-links li a:hover {
             color: #1dd1a1;
+        }
+
+        .menu-links li a.atual {
+            color: #ff0000;
         }
 
         @media (max-width: 768px) {
@@ -175,6 +182,11 @@
             margin: 40px 0;
         }
 
+        .vazio-dia {
+            color: #888;
+            padding: 10px;
+        }
+
         .footer {
             background-color: #111;
             color: #ccc;
@@ -268,7 +280,7 @@
             transform: scale(1.2);
         }
 
-        /* NOVO MENU DE LINKS */
+        /* MENU DE LINKS DO RODAPÉ */
         .footer-menu {
             margin: 10px 0 15px;
         }
@@ -293,6 +305,7 @@
             color: #777;
         }
 
+        /* Selo de status: cor padrão para qualquer status; os conhecidos mudam a cor abaixo */
         .badge {
             position: absolute;
             top: 6px;
@@ -303,6 +316,8 @@
             border-radius: 6px;
             text-transform: uppercase;
             z-index: 2;
+            background: #ffc107;
+            color: #000000;
         }
 
         .badge.pausado {
@@ -351,10 +366,11 @@
         <div class="logo">
             <a href="/" class="logo-link">JSY ANIME</a>
         </div>
-        <div class="menu-toggle" id="menu-toggle">&#9776;</div>
+        <button type="button" class="menu-toggle" id="menu-toggle" aria-label="Abrir menu" aria-expanded="false"
+            aria-controls="menu-links">&#9776;</button>
         <ul class="menu-links" id="menu-links">
             <li><a href="/">🏠 Início</a></li>
-            <li><a href="calendario.html" style="color: #ff0000;">📅 Calendário</a></li>
+            <li><a href="calendario.html" class="atual">📅 Calendário</a></li>
             <li><a href="Lançamentos.html">🎬 Lançamentos</a></li>
             <li><a href="em-breve.html">⏳ Em Breve</a></li>
             <li><a href="lista-anime.html">🔍 Lista de Anime</a></li>
@@ -368,38 +384,82 @@
     <main id="conteudo"></main>
 
     <script>
-        document.getElementById("menu-toggle").onclick = () =>
-            document.getElementById("menu-links").classList.toggle("active");
+        (function () {
+            const botao = document.getElementById("menu-toggle");
+            const links = document.getElementById("menu-links");
+            botao.addEventListener("click", () => {
+                const aberto = links.classList.toggle("active");
+                botao.setAttribute("aria-expanded", aberto ? "true" : "false");
+            });
+        })();
 
         const dias = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
         const hoje = dias[new Date().getDay()];
         const url = "https://docs.google.com/spreadsheets/d/1QPSqwuXb-2De4SvQ3WuJVbQbWMtPsv3SxjTeGtpuTVo/gviz/tq?tqx=out:json&sheet=calendario";
+        const IMG_PADRAO = "https://j-s-fo.github.io/foto/anime/0.0.webp";
 
-        // CARD COM BADGES
+        /* ================= FUNÇÕES AUXILIARES ================= */
+
+        // "terça", "Terca ", "SEGUNDA-FEIRA" -> "terca", "terca", "segunda"
+        function normalizarDia(texto) {
+            return String(texto ?? "")
+                .trim()
+                .toLowerCase()
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .replace(/-?\s?feira$/, "");
+        }
+
+        // Descobre qual dia da lista corresponde ao texto da planilha
+        function acharDia(texto) {
+            const n = normalizarDia(texto);
+            return dias.find(d => normalizarDia(d) === n) || null;
+        }
+
+        // Lê a resposta da planilha do Google (formato gviz) e devolve o JSON
+        function lerGviz(txt) {
+            const m = txt.match(/setResponse\(([\s\S]*)\);?\s*$/);
+            if (!m) throw new Error("Formato inesperado da planilha");
+            return JSON.parse(m[1]);
+        }
+
+        // Só aceita links http(s) ou do próprio site (evita "javascript:" vindo da planilha)
+        function linkSeguro(link) {
+            if (!link) return "";
+            const l = String(link).trim();
+            if (/^(https?:\/\/|\/|\.\/|[\w\-%À-ÿ]+\.html)/i.test(l)) return l;
+            return "";
+        }
+
+        function criarElemento(tag, classe, texto) {
+            const e = document.createElement(tag);
+            if (classe) e.className = classe;
+            if (texto !== undefined) e.textContent = texto;
+            return e;
+        }
+
+        /* ================= CARD COM BADGES ================= */
         function criarCard({ img, titulo, link, status, idioma }) {
             const a = document.createElement("a");
             a.href = link;
             a.className = "card";
 
-            const statusClass = status
-                ? status.toLowerCase().replace(/\s+/g, '-')
-                : '';
+            if (status && status.toLowerCase() !== "ativo") {
+                const statusClass = status.toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9\-]/g, "");
+                a.appendChild(criarElemento("div", "badge " + statusClass, status));
+            }
 
-            const badgeStatus = status && status.toLowerCase() !== "ativo"
-                ? `<div class="badge ${statusClass}">${status}</div>`
-                : "";
+            if (idioma && idioma.toUpperCase() === "DUB") {
+                a.appendChild(criarElemento("div", "badge-dub", "DUB"));
+            }
 
-            const badgeDub = idioma && idioma.toUpperCase() === "DUB"
-                ? `<div class="badge-dub">DUB</div>`
-                : "";
+            const imagem = document.createElement("img");
+            imagem.src = img || IMG_PADRAO;
+            imagem.alt = titulo;
+            imagem.loading = "lazy";
+            a.appendChild(imagem);
 
-            a.innerHTML = `
-            ${badgeStatus}
-            ${badgeDub}
-            <img src="${img}" alt="${titulo}">
-            <div class="card-content">${titulo}</div>
-        `;
-
+            a.appendChild(criarElemento("div", "card-content", titulo));
             return a;
         }
 
@@ -415,7 +475,7 @@
             lista.className = "lista-animes";
 
             if (animes.length === 0) {
-                lista.innerHTML = `<div style="color:#888;padding:10px;">Nenhum anime neste dia.</div>`;
+                lista.appendChild(criarElemento("div", "vazio-dia", "Nenhum anime neste dia."));
             } else {
                 animes.forEach(anime => {
                     lista.appendChild(criarCard(anime));
@@ -426,25 +486,38 @@
             return container;
         }
 
+        function mostrarErro(mensagem) {
+            const conteudo = document.getElementById("conteudo");
+            conteudo.innerHTML = "";
+            conteudo.appendChild(criarElemento("div", "erro", mensagem));
+        }
+
+        /* ================= CARREGA A PLANILHA ================= */
         fetch(url)
-            .then(r => r.text())
+            .then(r => {
+                if (!r.ok) throw new Error("Resposta " + r.status);
+                return r.text();
+            })
             .then(txt => {
-                const json = JSON.parse(txt.substr(47).slice(0, -2));
-                const rows = json.table.rows;
+                const json = lerGviz(txt);
+                const rows = json.table.rows || [];
 
                 const diasAnimes = {};
                 dias.forEach(d => diasAnimes[d] = []);
 
                 rows.forEach(row => {
-                    const dia = row.c[0]?.v;
-                    const nome = row.c[1]?.v;
+                    if (!row.c) return;
+
+                    const dia = acharDia(row.c[0]?.v);
+                    const nome = String(row.c[1]?.v ?? "").trim();
                     const img = row.c[2]?.v;
-                    const link = row.c[3]?.v;
+                    const link = linkSeguro(row.c[3]?.v);
 
                     const status = row.c[4]?.v?.toString().trim() || "ativo";
                     const idioma = row.c[5]?.v?.toString().trim() || "";
 
-                    if (dia && nome && img && link && dias.includes(dia)) {
+                    // Só exige dia, nome e link; sem imagem usa a imagem padrão
+                    if (dia && nome && link) {
                         diasAnimes[dia].push({
                             titulo: nome,
                             img,
@@ -468,28 +541,31 @@
                 });
             })
             .catch(err => {
-                document.getElementById("conteudo").innerHTML =
-                    `<div class="erro">Erro ao carregar calendário: ${err}</div>`;
                 console.error("Erro ao carregar planilha:", err);
+                mostrarErro("Não foi possível carregar o calendário. Tente novamente mais tarde.");
             });
     </script>
 
 
     <br>
     <div id="frame" style="width: 100%;margin: auto;position: relative; z-index: 99998;">
-        <iframe data-aa='2409970' src='//acceptable.a-ads.com/2409970/?size=Adaptive'
-            style='border:0; padding:0; width:70%; height:auto; overflow:hidden;display: block;margin: auto'></iframe>
+        <iframe title="Publicidade" data-aa='2409970' src='//acceptable.a-ads.com/2409970/?size=Adaptive'
+            style='border:0; padding:0; width:70%; height:150px; overflow:hidden;display: block;margin: auto'></iframe>
     </div>
     <br>
 
     <div>
-        <!-- Exemplo de inclusão do rodapé com JavaScript -->
+        <!-- Inclusão do rodapé com JavaScript -->
         <script>
             fetch('footer.html')
-                .then(response => response.text())
+                .then(response => {
+                    if (!response.ok) throw new Error(response.status);
+                    return response.text();
+                })
                 .then(data => {
                     document.body.insertAdjacentHTML('beforeend', data);
-                });
+                })
+                .catch(error => console.error('Rodapé não carregou:', error));
         </script>
     </div>
 

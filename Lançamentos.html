@@ -5,9 +5,11 @@
   <meta charset="UTF-8">
   <link rel="icon" href="jose.ico" type="image/x-icon">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Lançamentos de episódios do JSY ANIME, com qualidade e idioma de cada um.">
 
   <!-- Open Graph -->
   <meta property="og:title" content="Lançamentos - JSY ANIME">
+  <meta property="og:description" content="Lançamentos de episódios do JSY ANIME.">
   <meta property="og:image" content="https://j-s-an.github.io/anime/jose.ico">
   <meta property="og:url" content="https://bit.ly/JSY-ANIME">
   <meta property="og:type" content="website">
@@ -25,15 +27,19 @@
     }
 
     /* Menu */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
     .menu {
       display: flex;
       justify-content: space-between;
       align-items: center;
       background-color: #1a1a1a;
       padding: 10px 20px;
-      position: sticky;
-      top: 0;
-      z-index: 1000;
+      position: relative;
     }
 
     .logo {
@@ -44,14 +50,11 @@
 
     .logo a {
       color: inherit;
-      /* mantém a cor original */
       text-decoration: none;
-      /* remove sublinhado */
     }
 
     .logo a:hover {
       opacity: 0.8;
-      /* opcional: efeito no hover */
     }
 
     .menu-links {
@@ -73,11 +76,19 @@
       color: #1dd1a1;
     }
 
+    .menu-links li a.atual {
+      color: #ff0000;
+    }
+
     .menu-toggle {
       display: none;
       font-size: 26px;
       color: #fff;
       cursor: pointer;
+      background: none;
+      border: none;
+      padding: 0;
+      line-height: 1;
     }
 
     /* Responsivo */
@@ -137,6 +148,7 @@
       height: 160px;
       object-fit: cover;
       background-color: #000;
+      display: block;
     }
 
     .card-content {
@@ -153,6 +165,15 @@
     a {
       text-decoration: none;
       color: inherit;
+    }
+
+    .mensagem-erro {
+      grid-column: 1 / -1;
+      color: #ff6b6b;
+      padding: 20px;
+      text-align: center;
+      background: #1b1b1b;
+      border-radius: 8px;
     }
 
     #pagination {
@@ -176,8 +197,13 @@
       color: #000;
     }
 
-    .anuncio {
+    #pagination button.ativo {
+      font-weight: bold;
+      background: #00ffff;
+      color: #000;
+    }
 
+    .anuncio {
       color: #00ffea;
       text-align: center;
       padding: 12px 10px;
@@ -187,9 +213,7 @@
 
     .anuncio a {
       color: #ff0000;
-      text-decoration: underline;
       text-decoration: none;
-      /* remove sublinhado */
     }
 
     .footer {
@@ -285,7 +309,7 @@
       transform: scale(1.2);
     }
 
-    /* NOVO MENU DE LINKS */
+    /* MENU DE LINKS DO RODAPÉ */
     .footer-menu {
       margin: 10px 0 15px;
     }
@@ -377,11 +401,12 @@
       <div class="logo">
         <a href="/" class="logo-link">JSY ANIME</a>
       </div>
-      <div class="menu-toggle" id="menu-toggle">&#9776;</div>
+      <button type="button" class="menu-toggle" id="menu-toggle" aria-label="Abrir menu" aria-expanded="false"
+        aria-controls="menu-links">&#9776;</button>
       <ul class="menu-links" id="menu-links">
         <li><a href="/">🏠 Início</a></li>
         <li><a href="calendario.html">📅 Calendário</a></li>
-        <li><a href="Lançamentos.html" style="color: #ff0000;">🎬 Lançamentos</a></li>
+        <li><a href="Lançamentos.html" class="atual">🎬 Lançamentos</a></li>
         <li><a href="em-breve.html">⏳ Em Breve</a></li>
         <li><a href="lista-anime.html">🔍 Lista de Anime</a></li>
         <li><a href="Pedido-de-Anime.html">📝 Pedido de Anime</a></li>
@@ -392,8 +417,9 @@
 
   <div class="anuncio">
     📢 <strong> JSY ANIME EM LANÇAMENTO 🎬</strong> — Receba Lançamento no
-    <a href="https://whatsapp.com/channel/0029VakjTxcG8l5DQWBcKO3O" target="_blank">WhatsApp</a> ou
-    <a href="https://t.me/+khy33-_eaUsxYjgx" target="_blank">Telegram</a>
+    <a href="https://whatsapp.com/channel/0029VakjTxcG8l5DQWBcKO3O" target="_blank"
+      rel="noopener noreferrer">WhatsApp</a> ou
+    <a href="https://t.me/+khy33-_eaUsxYjgx" target="_blank" rel="noopener noreferrer">Telegram</a>
   </div>
 
 
@@ -409,14 +435,40 @@
     const sheetId = '1QPSqwuXb-2De4SvQ3WuJVbQbWMtPsv3SxjTeGtpuTVo';
     const sheetName = 'lancamento';
     const url = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(sheetName)}`;
+    const FOTO_PADRAO = 'https://j-s-fo.github.io/foto/anime/0.0.webp';
 
     let allRows = [];
     const itemsPerPage = 50;
     let currentPage = 1;
 
+    /* ================= FUNÇÕES AUXILIARES ================= */
+
+    function criarElemento(tag, classe, texto) {
+      const e = document.createElement(tag);
+      if (classe) e.className = classe;
+      if (texto !== undefined) e.textContent = texto;
+      return e;
+    }
+
+    // Só aceita links http(s) ou do próprio site (evita "javascript:" vindo da planilha)
+    function linkSeguro(link) {
+      if (!link) return '';
+      const l = String(link).trim();
+      if (/^(https?:\/\/|\/|\.\/|[\w\-%À-ÿ]+\.html)/i.test(l)) return l;
+      return '';
+    }
+
+    function lerQualidades(row) {
+      return String(row.c?.[6]?.v ?? '')
+        .toUpperCase()
+        .split(',')
+        .map(q => q.trim());
+    }
+
     function showError(msg) {
       const container = document.getElementById('feed');
-      container.innerHTML = `<div style="color:#ff6b6b;padding:20px;text-align:center;background:#1b1b1b;border-radius:8px;">${msg}</div>`;
+      container.innerHTML = '';
+      container.appendChild(criarElemento('div', 'mensagem-erro', msg));
       document.getElementById('pagination').innerHTML = '';
     }
 
@@ -429,7 +481,18 @@
       return JSON.parse(text.substr(47).slice(0, -2));
     }
 
-    // --- Carrega a planilha ---
+    // Lê o número da página que está no endereço (#p=2)
+    function paginaDoEndereco() {
+      const params = new URLSearchParams(window.location.hash.slice(1));
+      const p = parseInt(params.get('p'), 10);
+      return !isNaN(p) && p > 0 ? p : 1;
+    }
+
+    function totalDePaginas() {
+      return Math.max(1, Math.ceil(allRows.length / itemsPerPage));
+    }
+
+    /* ================= CARREGA A PLANILHA ================= */
     fetch(url)
       .then(res => {
         if (!res.ok) throw new Error('Resposta não OK: ' + res.status);
@@ -446,22 +509,14 @@
         }
 
         if (Array.isArray(json.table?.rows)) {
-          const rows = json.table.rows.reverse();
+          const rows = json.table.rows.filter(r => r.c).reverse();
 
           const fixos = [];
           const normais = [];
 
           rows.forEach(row => {
-            const qualidades = (row.c?.[6]?.v || "")
-              .toUpperCase()
-              .split(",")
-              .map(q => q.trim());
-
-            if (qualidades.includes("FIXO")) {
-              fixos.push(row);
-            } else {
-              normais.push(row);
-            }
+            if (lerQualidades(row).includes('FIXO')) fixos.push(row);
+            else normais.push(row);
           });
 
           // FIXOS primeiro, depois os demais
@@ -469,26 +524,99 @@
         } else {
           allRows = [];
         }
+
         if (allRows.length === 0) {
           showError('Planilha carregada, mas sem linhas.');
           return;
         }
-        console.log('Planilha carregada. Linhas:', allRows.length);
 
-        // --- Lê hash na URL e renderiza a página correta ---
-        const params = new URLSearchParams(window.location.hash.slice(1));
-        const p = parseInt(params.get("p"), 10);
-        if (!isNaN(p) && p > 0) currentPage = p;
-
-        renderPage(currentPage);
+        // Primeira exibição: usa a página do endereço, sem rolar a tela
+        renderPage(paginaDoEndereco(), { rolar: false });
       })
       .catch(err => {
         console.error('Erro no fetch da planilha:', err);
         showError('Erro ao carregar planilha: ' + err.message);
       });
 
-    // --- Função para renderizar cada página ---
-    function renderPage(page) {
+    /* ================= CARD ================= */
+    function criarCard(row) {
+      const nome = String(row.c?.[1]?.v ?? '').trim() || 'Sem Nome';
+      const ep = row.c?.[2]?.v ?? '';
+      const idioma = String(row.c?.[3]?.v ?? '').toLowerCase();
+      const isDublado = idioma.includes('dublado');
+      const link = linkSeguro(row.c?.[4]?.v);
+      const final = row.c?.[5]?.v === 'Final' ? 'Final' : '';
+      const foto = row.c?.[0]?.v || FOTO_PADRAO;
+      const qualidades = lerQualidades(row);
+
+      // Sem link válido não há para onde levar o clique
+      if (!link) return null;
+
+      const epStr = String(ep).trim();
+      let titulo;
+      if (epStr.toLowerCase() === 'filme') {
+        titulo = `${nome} - Filme`;
+      } else if (epStr === '') {
+        titulo = `${nome} ${final}`.trim();
+      } else {
+        titulo = `${nome} - Episódio ${epStr} ${final}`.trim();
+      }
+
+      const a = document.createElement('a');
+      a.href = link;
+      a.rel = 'noopener';
+
+      const card = criarElemento('div', 'card');
+
+      // Qualidade (esquerda)
+      const badges = criarElemento('div', 'quality-badges');
+      if (qualidades.includes('FIXO')) badges.appendChild(criarElemento('span', 'badge fixo', 'FIXO'));
+      if (qualidades.includes('MAIS')) badges.appendChild(criarElemento('span', 'badge MAIS', '+18'));
+      if (qualidades.includes('SD')) badges.appendChild(criarElemento('span', 'badge sd', 'SD'));
+      if (qualidades.includes('HD')) badges.appendChild(criarElemento('span', 'badge hd', 'HD'));
+      if (qualidades.includes('FHD')) badges.appendChild(criarElemento('span', 'badge fhd', 'FHD'));
+
+      // Idioma (direita)
+      const lang = criarElemento('div', 'language-badge');
+      if (isDublado) lang.appendChild(criarElemento('span', 'badge dub', 'DUB'));
+
+      const img = document.createElement('img');
+      img.src = foto;
+      img.alt = nome;
+      img.loading = 'lazy';
+
+      const conteudo = criarElemento('div', 'card-content');
+      conteudo.appendChild(criarElemento('p', 'titulo', titulo));
+
+      card.append(badges, lang, img, conteudo);
+      a.appendChild(card);
+      return a;
+    }
+
+    /* ================= PAGINAÇÃO ================= */
+    function criarBotao(texto, pagina, ativo) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = texto;
+      if (ativo) {
+        b.className = 'ativo';
+        b.setAttribute('aria-current', 'page');
+      }
+      b.addEventListener('click', () => irParaPagina(pagina));
+      return b;
+    }
+
+    // Clique do usuário: mostra a página e grava no endereço (cria um passo no histórico)
+    function irParaPagina(page) {
+      renderPage(page, { rolar: true });
+      updateURL();
+    }
+
+    function renderPage(page, { rolar = true } = {}) {
+      const totalPages = totalDePaginas();
+
+      // Mantém a página dentro do limite (ex.: #p=99 ou #p=0)
+      page = Math.min(Math.max(1, page), totalPages);
       currentPage = page;
 
       const container = document.getElementById('feed');
@@ -497,255 +625,86 @@
       pagination.innerHTML = '';
 
       const start = (page - 1) * itemsPerPage;
-      const end = start + itemsPerPage;
-      const pageItems = allRows.slice(start, end);
+      const pageItems = allRows.slice(start, start + itemsPerPage);
 
       pageItems.forEach(row => {
-        const foto = row.c?.[0]?.v || 'https://j-s-fo.github.io/foto/anime/0.0.webp';
-        const nome = row.c?.[1]?.v || 'Sem Nome';
-        const ep = row.c?.[2]?.v ?? '';
-        let idioma = row.c?.[3]?.v?.toLowerCase() || '';
-        const isDublado = idioma.includes("dublado");
-        const link = row.c?.[4]?.v || '#';
-        const final = row.c?.[5]?.v === "Final" ? "Final" : "";
-
-        // 🔹 NOVO: qualidade da planilha
-        const qualidadeRaw = row.c?.[6]?.v || '';
-        const qualidades = qualidadeRaw
-          .toUpperCase()
-          .split(',')
-          .map(q => q.trim());
-
-        let badgesHTML = '';
-        if (qualidades.includes('FIXO')) {
-          badgesHTML += `<span class="badge fixo">FIXO</span>`;
-        }
-        if (qualidades.includes('MAIS')) {
-          badgesHTML += `<span class="badge MAIS">+18</span>`;
-        }
-        if (qualidades.includes('SD')) {
-          badgesHTML += `<span class="badge sd">SD</span>`;
-        }
-        if (qualidades.includes('HD')) {
-          badgesHTML += `<span class="badge hd">HD</span>`;
-        }
-        if (qualidades.includes('FHD')) {
-          badgesHTML += `<span class="badge fhd">FHD</span>`;
-        }
-
-        const epStr = String(ep).trim();
-        let titulo = '';
-
-        if (epStr.toLowerCase() === 'filme') {
-          titulo = `${nome} - Filme`;
-        } else if (epStr === '') {
-          titulo = `${nome} ${final}`;
-        } else {
-          titulo = `${nome} - Episódio ${epStr} ${final}`;
-        }
-        let dubBadgeHTML = '';
-        if (isDublado) {
-          dubBadgeHTML = `<span class="badge dub">DUB</span>`;
-        }
-
-
-        const card = `
-<a href="${link}" rel="noopener">
-  <div class="card">
-
-    <!-- Qualidade (esquerda) -->
-    <div class="quality-badges">
-      ${badgesHTML}
-    </div>
-
-    <!-- Idioma (direita) -->
-    <div class="language-badge">
-      ${dubBadgeHTML}
-    </div>
-
-    <img src="${foto}" alt="${nome}">
-    <div class="card-content">
-      <p class="titulo">${titulo}</p>
-    </div>
-  </div>
-</a>
-`;
-
-
-        container.insertAdjacentHTML('beforeend', card);
+        const card = criarCard(row);
+        if (card) container.appendChild(card);
       });
 
-      // --- Paginação ---
-      const totalPages = Math.ceil(allRows.length / itemsPerPage);
-      if (totalPages <= 1) return;
-
-      const maxVisible = 6;
-      let startPage = Math.max(1, page - Math.floor(maxVisible / 2));
-      let endPage = startPage + maxVisible - 1;
-      if (endPage > totalPages) {
-        endPage = totalPages;
-        startPage = Math.max(1, endPage - maxVisible + 1);
+      if (!container.children.length) {
+        showError('Nenhum lançamento para mostrar nesta página.');
       }
 
-      if (page > 1) pagination.insertAdjacentHTML('beforeend', `<button onclick="renderPage(${page - 1})">◀ Anterior</button>`);
+      if (totalPages > 1) {
+        const maxVisible = 6;
+        let startPage = Math.max(1, page - Math.floor(maxVisible / 2));
+        let endPage = startPage + maxVisible - 1;
+        if (endPage > totalPages) {
+          endPage = totalPages;
+          startPage = Math.max(1, endPage - maxVisible + 1);
+        }
 
-      for (let i = startPage; i <= endPage; i++) {
-        const style = i === page ? 'font-weight:bold;background:#00ffff;color:#000;' : '';
-        pagination.insertAdjacentHTML('beforeend', `<button onclick="renderPage(${i})" style="${style}">${i}</button>`);
+        if (page > 1) pagination.appendChild(criarBotao('◀ Anterior', page - 1, false));
+
+        for (let i = startPage; i <= endPage; i++) {
+          pagination.appendChild(criarBotao(String(i), i, i === page));
+        }
+
+        if (page < totalPages) pagination.appendChild(criarBotao('Próxima ▶', page + 1, false));
       }
 
-      if (page < totalPages) pagination.insertAdjacentHTML('beforeend', `<button onclick="renderPage(${page + 1})">Próxima ▶</button>`);
-
-      // Atualiza o hash da URL
-      updateURL();
-
-      document.querySelector('.menu').scrollIntoView({ behavior: 'smooth' });
+      if (rolar) window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // --- Atualiza o hash na URL ---
+    /* ================= ENDEREÇO (#p=2) E BOTÃO VOLTAR ================= */
     function updateURL() {
-      const params = new URLSearchParams();
-      params.set("p", currentPage);
-      window.location.hash = "#" + params.toString();
+      const novo = '#p=' + currentPage;
+      if (window.location.hash !== novo) window.location.hash = novo;
     }
 
-    // --- Menu toggle ---
-    document.getElementById("menu-toggle").onclick = () =>
-      document.getElementById("menu-links").classList.toggle("active");
+    // Botão Voltar/Avançar do navegador: mostra a página que está no endereço
+    window.addEventListener('hashchange', () => {
+      if (!allRows.length) return;
+      const p = Math.min(paginaDoEndereco(), totalDePaginas());
+      if (p !== currentPage) renderPage(p, { rolar: true });
+    });
+
+    /* ================= MENU ================= */
+    (function () {
+      const botao = document.getElementById('menu-toggle');
+      const links = document.getElementById('menu-links');
+      botao.addEventListener('click', () => {
+        const aberto = links.classList.toggle('active');
+        botao.setAttribute('aria-expanded', aberto ? 'true' : 'false');
+      });
+    })();
   </script>
 
 
 
   <br>
   <div id="frame" style="width: 100%;margin: auto;position: relative; z-index: 99998;">
-    <iframe data-aa='2409970' src='//acceptable.a-ads.com/2409970/?size=Adaptive'
-      style='border:0; padding:0; width:70%; height:auto; overflow:hidden;display: block;margin: auto'></iframe>
+    <iframe title="Publicidade" data-aa='2409970' src='//acceptable.a-ads.com/2409970/?size=Adaptive'
+      style='border:0; padding:0; width:70%; height:150px; overflow:hidden;display: block;margin: auto'></iframe>
   </div>
   <script>(function (s) { s.dataset.zone = '10964953', s.src = 'https://n6wxm.com/vignette.min.js' })([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
   <br>
 
   <div>
-    <!-- Exemplo de inclusão do rodapé com JavaScript -->
+    <!-- Inclusão do rodapé com JavaScript -->
     <script>
       fetch('footer.html')
-        .then(response => response.text())
+        .then(response => {
+          if (!response.ok) throw new Error(response.status);
+          return response.text();
+        })
         .then(data => {
           document.body.insertAdjacentHTML('beforeend', data);
-        });
+        })
+        .catch(error => console.error('Rodapé não carregou:', error));
     </script>
   </div>
-
-  <!-- ===== POPUP AVISO DE FÉRIAS ===== -->
-  <style>
-    .jsy-modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.7);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 99999;
-      padding: 20px;
-    }
-
-    .jsy-modal-overlay.active {
-      display: flex;
-    }
-
-    .jsy-modal {
-      width: 90%;
-      max-width: 600px;
-      background: #1a1a1a;
-      color: #fff;
-      border-radius: 12px;
-      padding: 20px;
-      border: 2px solid #e6b800;
-      text-align: center;
-      box-shadow: 0 0 20px rgba(0, 0, 0, 0.7);
-    }
-
-    .jsy-modal h3 {
-      margin-top: 0;
-      color: #e6b800;
-    }
-
-    .jsy-modal p {
-      color: #ddd;
-      margin: 10px 0 20px;
-    }
-
-    .jsy-btn {
-      background: #e6b800;
-      color: #111;
-      border: none;
-      padding: 10px 18px;
-      margin: 5px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-weight: bold;
-    }
-
-    .jsy-btn:hover {
-      background: #ffcc00;
-    }
-
-    .jsy-btn.secondary {
-      background: transparent;
-      color: #fff;
-      border: 1px solid #e6b800;
-    }
-  </style>
-
-  <div id="jsyModalOverlay" class="jsy-modal-overlay">
-    <div class="jsy-modal">
-      <h3>Aviso de Horário de Lançamentos</h3>
-      <p>Hoje Não Haverá Lançamentos no Período da Manhã e da Tarde <br> O ADM Está na Praia. Lançamentos Serão Feitos à
-        Noite. <br>Agradecemos Pela Compreensão!</p>
-      <div>
-        <button class="jsy-btn secondary" id="jsyCloseBtn">Fechar</button>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    (function () {
-      const DIA_AVISO = 99; // altere o dia (0=Dom, 1=Seg, ..., 6=Sáb)
-      const overlay = document.getElementById('jsyModalOverlay');
-      const closeBtn = document.getElementById('jsyCloseBtn');
-      const dontShowBtn = document.getElementById('jsyDontShowBtn');
-
-      function getWeekId(d) {
-        const date = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
-        date.setUTCDate(date.getUTCDate() + 4 - (date.getUTCDay() || 7));
-        const yearStart = new Date(Date.UTC(date.getUTCFullYear(), 0, 1));
-        const weekNo = Math.ceil((((date - yearStart) / 86400000) + 1) / 7);
-        return `${date.getUTCFullYear()}-W${weekNo}`;
-      }
-
-      const hoje = new Date();
-      const hojeDia = hoje.getDay();
-      const semanaId = getWeekId(hoje);
-      const key = 'jsy_aviso_week';
-      const suprimido = localStorage.getItem(key);
-
-      // Mostra apenas no dia definido e se ainda não foi suprimido
-      if (hojeDia === DIA_AVISO && suprimido !== semanaId) {
-        setTimeout(() => overlay.classList.add('active'), 500);
-      }
-
-      closeBtn.onclick = () => overlay.classList.remove('active');
-      dontShowBtn.onclick = () => {
-        localStorage.setItem(key, semanaId);
-        overlay.classList.remove('active');
-      };
-
-      // Fechar com ESC
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') overlay.classList.remove('active');
-      });
-    })();
-  </script>
-  <!-- ===== FIM DO POPUP ===== -->
 
   <!-- LivePix Alert Overlay FULLSCREEN -->
   <script src="LivePix.js"></script>

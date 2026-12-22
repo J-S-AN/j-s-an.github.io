@@ -3,19 +3,23 @@
 
 <head>
     <meta charset="UTF-8" />
-    <link rel="icon" href="jose.ico" type="jose.ico">
+    <link rel="icon" href="jose.ico" type="image/x-icon">
     <title>Animes em Breve - JSY ANIME</title>
+    <meta name="description"
+        content="Animes que estão chegando ao JSY ANIME, organizados por temporada e data de lançamento.">
     <!-- Metatags Open Graph -->
     <meta property="og:title" content="Animes em Breve - JSY ANIME">
+    <meta property="og:description" content="Animes que estão chegando ao JSY ANIME, por temporada e data.">
     <meta property="og:image" content="https://j-s-an.github.io/anime/jose.ico">
     <meta property="og:url" content="https://bit.ly/JSY-ANIME">
-    <meta property="og:type" content="website de link">
+    <meta property="og:type" content="website">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <meta name="google-adsense-account" content="ca-pub-8906506021952813">
     <style>
         /* Estilo base */
         body {
+            margin: 0;
             background-color: #111;
             color: #fff;
             font-family: 'Segoe UI', Roboto, Arial, sans-serif;
@@ -35,6 +39,15 @@
             padding: 20px;
         }
 
+        .mensagem {
+            padding: 20px;
+            color: #aaa;
+        }
+
+        .mensagem.erro {
+            color: #ff6b6b;
+        }
+
         /* Container dos animes */
         .grupo {
             display: flex;
@@ -48,6 +61,7 @@
         /* Card do anime */
         .anime {
             background: #1a1a1a;
+            border: 1px solid transparent;
             border-radius: 12px;
             padding: 10px;
             flex: 1 1 calc(20% - 16px);
@@ -89,8 +103,9 @@
             width: max-content;
         }
 
-        /* Link do nome do anime */
-        .anime a {
+        /* Link do nome do anime (ou bloco sem link) */
+        .anime a,
+        .anime .sem-link {
             color: #fff;
             text-decoration: none;
             display: block;
@@ -123,6 +138,117 @@
         @media (max-width: 768px) {
             .anime {
                 flex: 1 1 calc(33.33% - 16px);
+            }
+        }
+
+        /* Destaque quando o anime vem do ?id=... (brilho dourado que some aos poucos) */
+        .anime.destaque {
+            transition: background 1.2s ease, box-shadow 1.2s ease, transform 0.8s ease, opacity 1.2s ease, border-color 1.2s ease, filter 1.2s ease;
+            background: linear-gradient(180deg, rgba(255, 223, 107, 0.35), rgba(255, 210, 85, 0.18));
+            border: 1px solid rgba(255, 223, 107, 0.55);
+            box-shadow: 0 0 25px rgba(255, 210, 85, 0.4), 0 0 60px rgba(255, 210, 85, 0.15);
+            transform: scale(1.04);
+            opacity: 1;
+            filter: brightness(1.15);
+        }
+
+        /* Fase de saída (apaga o brilho aos poucos) */
+        .anime.destaque.removendo {
+            background: linear-gradient(180deg, rgba(255, 223, 107, 0.1), rgba(255, 210, 85, 0.05));
+            border: 1px solid rgba(255, 223, 107, 0.15);
+            box-shadow: 0 0 10px rgba(255, 210, 85, 0.05);
+            transform: scale(1);
+            opacity: 0.75;
+            filter: brightness(1);
+        }
+
+        /* Menu */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .menu {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #1a1a1a;
+            padding: 10px 20px;
+            position: relative;
+            font-family: Arial, sans-serif;
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: bold;
+            color: #ff4757;
+        }
+
+        .logo a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .logo a:hover {
+            opacity: 0.8;
+        }
+
+        .menu-links {
+            display: flex;
+            list-style: none;
+            gap: 15px;
+            margin: 0;
+            padding: 0;
+        }
+
+        .menu-links li a {
+            text-decoration: none;
+            color: #fff;
+            font-size: 14px;
+            transition: color 0.3s;
+        }
+
+        .menu-links li a:hover {
+            color: #1dd1a1;
+        }
+
+        .menu-links li a.atual {
+            color: #ff0000;
+        }
+
+        .menu-toggle {
+            display: none;
+            font-size: 26px;
+            color: #fff;
+            cursor: pointer;
+            background: none;
+            border: none;
+            padding: 0;
+            line-height: 1;
+        }
+
+        /* Versão para celular */
+        @media (max-width: 768px) {
+            .menu-toggle {
+                display: block;
+            }
+
+            .menu-links {
+                display: none;
+                flex-direction: column;
+                background-color: #1a1a1a;
+                position: absolute;
+                top: 60px;
+                right: 20px;
+                width: 160px;
+                padding: 10px;
+                border-radius: 8px;
+                box-shadow: 0 0 10px #000;
+            }
+
+            .menu-links.active {
+                display: flex;
             }
         }
 
@@ -219,7 +345,7 @@
             transform: scale(1.2);
         }
 
-        /* NOVO MENU DE LINKS */
+        /* MENU DE LINKS DO RODAPÉ */
         .footer-menu {
             margin: 10px 0 15px;
         }
@@ -253,149 +379,46 @@
             <div class="logo">
                 <a href="/" class="logo-link">JSY ANIME</a>
             </div>
-            <div class="menu-toggle" id="menu-toggle">&#9776;</div>
+            <button type="button" class="menu-toggle" id="menu-toggle" aria-label="Abrir menu" aria-expanded="false"
+                aria-controls="menu-links">&#9776;</button>
             <ul class="menu-links" id="menu-links">
                 <li><a href="/">🏠 Início</a></li>
                 <li><a href="calendario.html">📅 Calendário</a></li>
                 <li><a href="Lançamentos.html">🎬 Lançamentos</a></li>
-                <li><a href="em-breve.html" style="color: #ff0000;">⏳ Em Breve</a></li>
+                <li><a href="em-breve.html" class="atual">⏳ Em Breve</a></li>
                 <li><a href="lista-anime.html">🔍 Lista de Anime</a></li>
                 <li><a href="Pedido-de-Anime.html">📝 Pedido de Anime</a></li>
                 <li><a href="Corrigir-Episodio.html">🛠️ Corrigir Episódio</a></li>
             </ul>
         </nav>
-        <style>
-            body {
-                margin: 0;
-                font-family: Arial, sans-serif;
-                background-color: #111;
-                color: #fff;
-            }
-
-            .menu {
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                background-color: #1a1a1a;
-                padding: 10px 20px;
-                position: sticky;
-                top: 0;
-                z-index: 1000;
-            }
-
-            .logo {
-                font-size: 20px;
-                font-weight: bold;
-                color: #ff4757;
-            }
-
-            .logo a {
-                color: inherit;
-                /* mantém a cor original */
-                text-decoration: none;
-                /* remove sublinhado */
-            }
-
-            .logo a:hover {
-                opacity: 0.8;
-                /* opcional: efeito no hover */
-            }
-
-            .menu-links {
-                display: flex;
-                list-style: none;
-                gap: 15px;
-                margin: 0;
-                padding: 0;
-            }
-
-            .menu-links li a {
-                text-decoration: none;
-                color: #fff;
-                font-size: 14px;
-                transition: color 0.3s;
-            }
-
-            .menu-links li a:hover {
-                color: #1dd1a1;
-            }
-
-            .menu-toggle {
-                display: none;
-                font-size: 26px;
-                color: #fff;
-                cursor: pointer;
-            }
-
-            /* Versão para celular */
-            @media (max-width: 768px) {
-                .menu-toggle {
-                    display: block;
-                }
-
-                .menu-links {
-                    display: none;
-                    flex-direction: column;
-                    background-color: #1a1a1a;
-                    position: absolute;
-                    top: 60px;
-                    right: 20px;
-                    width: 160px;
-                    padding: 10px;
-                    border-radius: 8px;
-                    box-shadow: 0 0 10px #000;
-                }
-
-                .menu-links.active {
-                    display: flex;
-                }
-            }
-
-            /* Destaque quando o anime estiver vindo do ?id=... */
-            /* Destaque com fade suave */
-            /* Transição suave padrão */
-            .anime {
-                transition: background 1.2s ease, box-shadow 1.2s ease, transform 0.8s ease, opacity 1.2s ease;
-            }
-
-            /* Efeito de destaque (brilho inicial dourado) */
-            .anime.destaque {
-                background: linear-gradient(180deg, rgba(255, 223, 107, 0.35), rgba(255, 210, 85, 0.18));
-                border: 1px solid rgba(255, 223, 107, 0.55);
-                box-shadow: 0 0 25px rgba(255, 210, 85, 0.4), 0 0 60px rgba(255, 210, 85, 0.15);
-                transform: scale(1.04);
-                opacity: 1;
-                filter: brightness(1.15);
-            }
-
-            /* Fase de saída (fade-out suave, apaga o brilho aos poucos) */
-            .anime.destaque.removendo {
-                background: linear-gradient(180deg, rgba(255, 223, 107, 0.1), rgba(255, 210, 85, 0.05));
-                border: 1px solid rgba(255, 223, 107, 0.15);
-                box-shadow: 0 0 10px rgba(255, 210, 85, 0.05);
-                transform: scale(1);
-                opacity: 0.75;
-                filter: brightness(1);
-            }
-        </style>
     </header>
 
     <script>
         // Menu toggle no celular
-        document.getElementById('menu-toggle').onclick = function () {
-            document.getElementById('menu-links').classList.toggle('active');
-        };
+        (function () {
+            const botao = document.getElementById('menu-toggle');
+            const links = document.getElementById('menu-links');
+            botao.addEventListener('click', function () {
+                const aberto = links.classList.toggle('active');
+                botao.setAttribute('aria-expanded', aberto ? 'true' : 'false');
+            });
+        })();
     </script>
 
     <h1>⏳ Lista de Animes Em Breve</h1>
     <div id="lista"></div>
 
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+
     <script>
         document.addEventListener("DOMContentLoaded", function () {
             const planilhaURL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSioAlFGQbJ-9pSAM0oux7B6ppVzWjBmJU2meX0fK2f7pSIyhr3Ymw0yC5SXyqORNok9mr_oVw7hBhg/pub?gid=1766022863&output=tsv";
+            const CAPA_PADRAO = "https://j-s-fo.github.io/foto/anime/0.0.webp";
             const params = new URLSearchParams(window.location.search);
-            const requestedIdRaw = params.get("id");
+            const requestedIdRaw = params.get("id"); // o URLSearchParams já decodifica o valor
             const listaDiv = document.getElementById("lista");
+
+            /* ================= FUNÇÕES AUXILIARES ================= */
 
             // Função slugify (para fallback de nomes)
             function slugify(text) {
@@ -407,6 +430,31 @@
                     .replace(/[\u0300-\u036f]/g, "")
                     .replace(/[^a-z0-9]+/g, "-")
                     .replace(/(^-|-$)/g, "");
+            }
+
+            // "Março", "marco", " MARÇO " -> número do mês (0 se não reconhecer)
+            const MESES = {
+                janeiro: 1, fevereiro: 2, marco: 3, abril: 4, maio: 5, junho: 6,
+                julho: 7, agosto: 8, setembro: 9, outubro: 10, novembro: 11, dezembro: 12
+            };
+            function numeroDoMes(nome) {
+                return MESES[slugify(nome)] || 0;
+            }
+
+            // Só aceita links http(s) ou do próprio site (evita "javascript:" vindo da planilha)
+            function linkSeguro(link) {
+                if (!link) return "";
+                const l = String(link).trim();
+                if (/^(https?:\/\/|\/|\.\/|[\w\-%À-ÿ]+\.html)/i.test(l)) return l;
+                return "";
+            }
+
+            function mostrarMensagem(texto, erro) {
+                listaDiv.innerHTML = "";
+                const d = document.createElement("div");
+                d.className = "mensagem" + (erro ? " erro" : "");
+                d.textContent = texto;
+                listaDiv.appendChild(d);
             }
 
             function highlightAndScroll(element) {
@@ -422,28 +470,37 @@
                 }, tempoDestaque);
             }
 
+            mostrarMensagem("Carregando...", false);
+
             fetch(planilhaURL)
-                .then((response) => response.text())
+                .then((response) => {
+                    if (!response.ok) throw new Error("Resposta " + response.status);
+                    return response.text();
+                })
                 .then((data) => {
-                    const linhas = data.trim().split("\n").map((l) => l.split("\t"));
-                    if (linhas.length === 0) return;
-                    const cabecalho = linhas.shift();
+                    // PapaParse cuida de aspas e quebras de linha dentro dos campos
+                    const resultado = Papa.parse(data.trim(), {
+                        header: true,
+                        delimiter: "\t",
+                        skipEmptyLines: true,
+                        transformHeader: (h) => h.trim()
+                    });
+
                     const lista = {};
 
-                    linhas.forEach((linha) => {
-                        const obj = {};
-                        cabecalho.forEach((col, idx) => {
-                            obj[col.trim()] = linha[idx] ? linha[idx].trim() : "";
-                        });
+                    resultado.data.forEach((obj) => {
+                        const limpar = (v) => (v == null ? "" : String(v).trim());
 
-                        const idAnime = obj["ID"] || "";
-                        const nome = obj["Nome"] || "";
-                        const temporada = obj["Temporada"] || "";
-                        const dia = obj["Data"] || "";
-                        const mesNome = obj["Mês"] || "";
-                        const ano = obj["Ano"] || "";
-                        const capa = obj["Capa"] || "";
-                        const link = obj["Link"] || "";
+                        const idAnime = limpar(obj["ID"]);
+                        const nome = limpar(obj["Nome"]);
+                        if (!nome) return;
+
+                        const temporada = limpar(obj["Temporada"]);
+                        const dia = limpar(obj["Data"]);
+                        const mesNome = limpar(obj["Mês"]);
+                        const ano = limpar(obj["Ano"]);
+                        const capa = limpar(obj["Capa"]);
+                        const link = linkSeguro(obj["Link"]);
                         const dataLanc = (dia && mesNome) ? `${dia} de ${mesNome}` : "?";
 
                         let chave = "";
@@ -458,6 +515,11 @@
                         if (!lista[chave]) lista[chave] = [];
                         lista[chave].push({ idAnime, nome, temporada, dataLanc, dia, mesNome, ano, capa, link });
                     });
+
+                    if (Object.keys(lista).length === 0) {
+                        mostrarMensagem("Nenhum anime em breve por enquanto.", false);
+                        return;
+                    }
 
                     // mantém a ordem
                     const ordemEstacoes = ["inverno", "primavera", "verão", "outono"];
@@ -487,29 +549,24 @@
                             return ordemEstacoes.indexOf(aPartes[0]) - ordemEstacoes.indexOf(bPartes[0]);
                         }
 
-                        // fallback
                         return 0;
                     });
 
-
-                    const mapaIdParaElemento = {};
+                    const idsUsados = new Set();
+                    listaDiv.innerHTML = "";
 
                     chavesOrdenadas.forEach((chave) => {
                         const grupo = lista[chave];
-                        grupo.sort((a, b) => {
-                            const getOrder = (dia, mesNome) => {
-                                if (!dia || dia === "?" || !mesNome) return 999999;
-                                const diaNum = parseInt(dia);
-                                const meses = {
-                                    "Janeiro": 1, "Fevereiro": 2, "Março": 3, "Abril": 4,
-                                    "Maio": 5, "Junho": 6, "Julho": 7, "Agosto": 8,
-                                    "Setembro": 9, "Outubro": 10, "Novembro": 11, "Dezembro": 12
-                                };
-                                const mes = meses[mesNome] || 0;
-                                return mes * 100 + diaNum;
-                            };
-                            return getOrder(a.dia, a.mesNome) - getOrder(b.dia, b.mesNome);
-                        });
+
+                        // Ordena pelo mês e depois pelo dia.
+                        // Dia desconhecido ("?") vai para o fim do mês; mês desconhecido vai para o fim do grupo.
+                        const getOrder = (dia, mesNome) => {
+                            const mes = numeroDoMes(mesNome);
+                            if (!mes) return 999999;
+                            const diaNum = parseInt(dia, 10);
+                            return mes * 100 + (isNaN(diaNum) ? 99 : diaNum);
+                        };
+                        grupo.sort((a, b) => getOrder(a.dia, a.mesNome) - getOrder(b.dia, b.mesNome));
 
                         const h2 = document.createElement("h2");
                         h2.textContent = chave.charAt(0).toUpperCase() + chave.slice(1);
@@ -522,11 +579,16 @@
                             const animeDiv = document.createElement("div");
                             animeDiv.className = "anime";
 
-                            // usa ID da planilha (prefixado com "anime-") ou slug do nome
-                            const slugId = slugify(anime.nome);
-                            const idElemento = anime.idAnime ? `anime-${anime.idAnime}` : slugId;
+                            // usa ID da planilha (prefixado com "anime-") ou slug do nome;
+                            // se já existir um igual, acrescenta -2, -3...
+                            const idBase = anime.idAnime ? `anime-${anime.idAnime}` : (slugify(anime.nome) || "anime");
+                            let idElemento = idBase;
+                            let n = 2;
+                            while (idsUsados.has(idElemento)) {
+                                idElemento = `${idBase}-${n++}`;
+                            }
+                            idsUsados.add(idElemento);
                             animeDiv.id = idElemento;
-                            mapaIdParaElemento[idElemento] = animeDiv;
 
                             if (anime.dataLanc) {
                                 const dataDiv = document.createElement("div");
@@ -535,17 +597,25 @@
                                 animeDiv.appendChild(dataDiv);
                             }
 
-                            const linkEl = document.createElement("a");
-                            linkEl.href = anime.link || "#";
-                            linkEl.rel = "noopener noreferrer";
+                            // Com link: <a>. Sem link: bloco simples, sem clique.
+                            let linkEl;
+                            if (anime.link) {
+                                linkEl = document.createElement("a");
+                                linkEl.href = anime.link;
+                                linkEl.rel = "noopener noreferrer";
+                            } else {
+                                linkEl = document.createElement("div");
+                                linkEl.className = "sem-link";
+                            }
 
                             const img = document.createElement("img");
-                            img.src = anime.capa || "";
-                            img.alt = anime.nome || "";
+                            img.src = anime.capa || CAPA_PADRAO;
+                            img.alt = anime.nome;
+                            img.loading = "lazy";
                             linkEl.appendChild(img);
 
                             const nomeEl = document.createElement("strong");
-                            nomeEl.textContent = anime.nome || "Sem nome";
+                            nomeEl.textContent = anime.nome;
                             linkEl.appendChild(nomeEl);
 
                             animeDiv.appendChild(linkEl);
@@ -555,63 +625,47 @@
                         listaDiv.appendChild(grupoDiv);
                     });
 
-                    // Destacar elemento correspondente
+                    // Destacar elemento correspondente (?id=...)
                     if (requestedIdRaw) {
-                        const requestedSlug = slugify(decodeURIComponent(requestedIdRaw));
-                        let alvo = document.getElementById(requestedIdRaw) || document.getElementById(`anime-${requestedIdRaw}`) || document.getElementById(requestedSlug);
+                        const requestedSlug = slugify(requestedIdRaw);
+                        const alvo = document.getElementById(requestedIdRaw) ||
+                            document.getElementById(`anime-${requestedIdRaw}`) ||
+                            document.getElementById(requestedSlug);
 
-                        if (alvo) {
-                            setTimeout(() => highlightAndScroll(alvo), 300);
-                        } else {
-                            const intervalo = setInterval(() => {
-                                const tentativa = document.getElementById(requestedIdRaw) ||
-                                    document.getElementById(`anime-${requestedIdRaw}`) ||
-                                    document.getElementById(requestedSlug);
-                                if (tentativa) {
-                                    clearInterval(intervalo);
-                                    setTimeout(() => highlightAndScroll(tentativa), 200);
-                                }
-                            }, 400);
-                            setTimeout(() => clearInterval(intervalo), 8000);
-                        }
+                        if (alvo) setTimeout(() => highlightAndScroll(alvo), 300);
                     }
                 })
                 .catch((err) => {
                     console.error("Erro ao carregar planilha:", err);
+                    mostrarMensagem("Não foi possível carregar a lista. Tente novamente mais tarde.", true);
                 });
         });
     </script>
 
 
-
-
-    <style>
-        .anime.destaque {
-            outline: 3px solid #ffcc00;
-            transition: outline 0.3s ease-in-out;
-        }
-    </style>
-
-
     <br><br>
     <div id="frame" style="width: 100%;margin: auto;position: relative; z-index: 99998;">
-        <iframe data-aa='2409970' src='//acceptable.a-ads.com/2409970/?size=Adaptive'
-            style='border:0; padding:0; width:70%; height:auto; overflow:hidden;display: block;margin: auto'></iframe>
+        <iframe title="Publicidade" data-aa='2409970' src='//acceptable.a-ads.com/2409970/?size=Adaptive'
+            style='border:0; padding:0; width:70%; height:150px; overflow:hidden;display: block;margin: auto'></iframe>
     </div>
     <br>
 
     <div>
-        <!-- Exemplo de inclusão do rodapé com JavaScript -->
+        <!-- Inclusão do rodapé com JavaScript -->
         <script>
             fetch('footer.html')
-                .then(response => response.text())
+                .then(response => {
+                    if (!response.ok) throw new Error(response.status);
+                    return response.text();
+                })
                 .then(data => {
                     document.body.insertAdjacentHTML('beforeend', data);
-                });
+                })
+                .catch(error => console.error('Rodapé não carregou:', error));
         </script>
     </div>
 
-    <script>(function(s){s.dataset.zone='10964953',s.src='https://n6wxm.com/vignette.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
+    <script>(function (s) { s.dataset.zone = '10964953', s.src = 'https://n6wxm.com/vignette.min.js' })([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
 
     <!-- LivePix Alert Overlay FULLSCREEN -->
     <script src="LivePix.js"></script>
