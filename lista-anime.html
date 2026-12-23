@@ -5,8 +5,10 @@
     <meta charset="UTF-8">
     <title>Lista de Animes - JSY ANIME</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Lista completa de animes do JSY ANIME, com busca e filtros por gênero, tema, temporada, ano, idioma e tipo.">
     <link rel="icon" href="jose.ico" type="image/x-icon">
     <meta property="og:title" content="Lista de Animes - JSY ANIME">
+    <meta property="og:description" content="Busque e filtre todos os animes do JSY ANIME.">
     <meta property="og:image" content="https://j-s-an.github.io/anime/jose.ico">
     <meta property="og:url" content="https://bit.ly/JSY-ANIME">
     <meta property="og:type" content="website">
@@ -71,6 +73,17 @@
             gap: 15px;
         }
 
+        .mensagem {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 30px 10px;
+            color: #aaa;
+        }
+
+        .mensagem.erro {
+            color: #ff6b6b;
+        }
+
         .anime-card {
             background-color: #222;
             border-radius: 8px;
@@ -128,6 +141,95 @@
         #pagination button.active {
             background-color: #ff4757;
             cursor: default;
+        }
+
+        /* Menu */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .menu {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #1a1a1a;
+            padding: 10px 20px;
+            position: relative;
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: bold;
+            color: #ff4757;
+        }
+
+        .logo a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .logo a:hover {
+            opacity: 0.8;
+        }
+
+        .menu-links {
+            display: flex;
+            list-style: none;
+            gap: 15px;
+            margin: 0;
+            padding: 0;
+        }
+
+        .menu-links li a {
+            text-decoration: none;
+            color: #fff;
+            font-size: 14px;
+            transition: color 0.3s;
+        }
+
+        .menu-links li a:hover {
+            color: #1dd1a1;
+        }
+
+        .menu-links li a.atual {
+            color: #ff0000;
+        }
+
+        .menu-toggle {
+            display: none;
+            font-size: 26px;
+            color: #fff;
+            cursor: pointer;
+            background: none;
+            border: none;
+            padding: 0;
+            line-height: 1;
+        }
+
+        /* Versão para celular */
+        @media (max-width: 768px) {
+            .menu-toggle {
+                display: block;
+            }
+
+            .menu-links {
+                display: none;
+                flex-direction: column;
+                background-color: #1a1a1a;
+                position: absolute;
+                top: 60px;
+                right: 20px;
+                width: 160px;
+                padding: 10px;
+                border-radius: 8px;
+                box-shadow: 0 0 10px #000;
+            }
+
+            .menu-links.active {
+                display: flex;
+            }
         }
 
         .footer {
@@ -223,7 +325,7 @@
             transform: scale(1.2);
         }
 
-        /* NOVO MENU DE LINKS */
+        /* MENU DE LINKS DO RODAPÉ */
         .footer-menu {
             margin: 10px 0 15px;
         }
@@ -247,27 +349,6 @@
             font-size: 0.9em;
             color: #777;
         }
-
-        .btn-embreve {
-            background: linear-gradient(135deg, #ff9800, #ff5722);
-            color: #fff;
-            padding: 10px 16px;
-            border-radius: 8px;
-            font-size: 14px;
-            font-weight: bold;
-            text-decoration: none;
-            white-space: nowrap;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s;
-        }
-
-        .btn-embreve:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 15px rgba(255, 152, 0, 0.4);
-            opacity: 0.95;
-        }
     </style>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
@@ -280,111 +361,30 @@
             <div class="logo">
                 <a href="/" class="logo-link">JSY ANIME</a>
             </div>
-            <div class="menu-toggle" id="menu-toggle">&#9776;</div>
+            <button type="button" class="menu-toggle" id="menu-toggle" aria-label="Abrir menu" aria-expanded="false"
+                aria-controls="menu-links">&#9776;</button>
             <ul class="menu-links" id="menu-links">
                 <li><a href="/">🏠 Início</a></li>
                 <li><a href="calendario.html">📅 Calendário</a></li>
                 <li><a href="Lançamentos.html">🎬 Lançamentos</a></li>
                 <li><a href="em-breve.html">⏳ Em Breve</a></li>
-                <li><a href="lista-anime.html" style="color: #ff0000;">🔍 Lista de Anime</a></li>
+                <li><a href="lista-anime.html" class="atual">🔍 Lista de Anime</a></li>
                 <li><a href="Pedido-de-Anime.html">📝 Pedido de Anime</a></li>
                 <li><a href="Corrigir-Episodio.html">🛠️ Corrigir Episódio</a></li>
             </ul>
         </nav>
-        <style>
-            body {
-                margin: 0;
-                font-family: Arial, sans-serif;
-                background-color: #111;
-                color: #fff;
-            }
-
-            .menu {
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                background-color: #1a1a1a;
-                padding: 10px 20px;
-                position: sticky;
-                top: 0;
-                z-index: 1000;
-            }
-
-            .logo {
-                font-size: 20px;
-                font-weight: bold;
-                color: #ff4757;
-            }
-
-            .logo a {
-                color: inherit;
-                /* mantém a cor original */
-                text-decoration: none;
-                /* remove sublinhado */
-            }
-
-            .logo a:hover {
-                opacity: 0.8;
-                /* opcional: efeito no hover */
-            }
-
-            .menu-links {
-                display: flex;
-                list-style: none;
-                gap: 15px;
-                margin: 0;
-                padding: 0;
-            }
-
-            .menu-links li a {
-                text-decoration: none;
-                color: #fff;
-                font-size: 14px;
-                transition: color 0.3s;
-            }
-
-            .menu-links li a:hover {
-                color: #1dd1a1;
-            }
-
-            .menu-toggle {
-                display: none;
-                font-size: 26px;
-                color: #fff;
-                cursor: pointer;
-            }
-
-            /* Versão para celular */
-            @media (max-width: 768px) {
-                .menu-toggle {
-                    display: block;
-                }
-
-                .menu-links {
-                    display: none;
-                    flex-direction: column;
-                    background-color: #1a1a1a;
-                    position: absolute;
-                    top: 60px;
-                    right: 20px;
-                    width: 160px;
-                    padding: 10px;
-                    border-radius: 8px;
-                    box-shadow: 0 0 10px #000;
-                }
-
-                .menu-links.active {
-                    display: flex;
-                }
-            }
-        </style>
     </header>
 
     <script>
         // Menu toggle no celular
-        document.getElementById('menu-toggle').onclick = function () {
-            document.getElementById('menu-links').classList.toggle('active');
-        };
+        (function () {
+            const botao = document.getElementById('menu-toggle');
+            const links = document.getElementById('menu-links');
+            botao.addEventListener('click', function () {
+                const aberto = links.classList.toggle('active');
+                botao.setAttribute('aria-expanded', aberto ? 'true' : 'false');
+            });
+        })();
     </script>
 
     <main>
@@ -392,35 +392,35 @@
 
         <!-- Campo de pesquisa -->
         <div id="search-container">
-            <input type="text" id="search-input" placeholder="Pesquisar anime">
+            <input type="text" id="search-input" placeholder="Pesquisar anime" aria-label="Pesquisar anime">
         </div>
 
         <!-- Filtros -->
         <div class="filters">
-            <select id="filter-genero">
+            <select id="filter-genero" aria-label="Gênero">
                 <option value="">Gênero</option>
             </select>
-            <select id="filter-tema">
+            <select id="filter-tema" aria-label="Tema">
                 <option value="">Tema</option>
             </select>
-            <select id="filter-explicito">
+            <select id="filter-explicito" aria-label="Gêneros explícitos">
                 <option value="">Gêneros Explícitos</option>
             </select>
-            <select id="filter-demografia">
+            <select id="filter-demografia" aria-label="Demografia">
                 <option value="">Demografia</option>
             </select>
-            <select id="filter-temporada">
+            <select id="filter-temporada" aria-label="Temporada">
                 <option value="">Temporada</option>
             </select>
-            <select id="filter-ano">
+            <select id="filter-ano" aria-label="Ano">
                 <option value="">Ano</option>
             </select>
-            <select id="filter-idioma">
+            <select id="filter-idioma" aria-label="Idioma">
                 <option value="">Idioma</option>
             </select>
-            <a href="em-breve.html" class="btn-embreve">
-                Em breve Lançamentos
-            </a>
+            <select id="filter-tipo" aria-label="Tipo">
+                <option value="">Tipo</option>
+            </select>
         </div>
 
         <!-- Lista de animes -->
@@ -430,7 +430,6 @@
         <div id="pagination"></div>
     </main>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
     <script>
         const sheetUrl = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSioAlFGQbJ-9pSAM0oux7B6ppVzWjBmJU2meX0fK2f7pSIyhr3Ymw0yC5SXyqORNok9mr_oVw7hBhg/pub?gid=0&single=true&output=csv';
 
@@ -438,119 +437,179 @@
         const pagination = document.getElementById('pagination');
         const searchInput = document.getElementById('search-input');
 
-        const filterGenero = document.getElementById('filter-genero');
-        const filterTema = document.getElementById('filter-tema');
-        const filterExplicito = document.getElementById('filter-explicito');
-        const filterDemografia = document.getElementById('filter-demografia');
-        const filterTemporada = document.getElementById('filter-temporada');
-        const filterAno = document.getElementById('filter-ano');
-        const filterIdioma = document.getElementById('filter-idioma');
-
         let allData = [];
         let filteredData = [];
         let currentPage = 0;
         const itemsPerPage = 20;
+        let hashAtual = ''; // último endereço (#...) gerado pela própria página
 
-        // Carrega planilha
-        fetch(sheetUrl)
-            .then(r => r.text())
-            .then(csv => {
-                const data = Papa.parse(csv, { header: true }).data;
-                allData = data.filter(d => d.nome && d.link && d.capa).reverse();
-                setupFilters();
-                loadFromURL();
-            });
+        // Cada filtro: qual select, qual parâmetro na URL, quais nomes de coluna aceitar
+        const filtros = [
+            { key: 'genero', param: 'genero', select: document.getElementById('filter-genero'), fields: ['gênero', 'genero'], split: true },
+            { key: 'tema', param: 'tema', select: document.getElementById('filter-tema'), fields: ['tema'], split: true },
+            { key: 'explicito', param: 'explicito', select: document.getElementById('filter-explicito'), fields: ['gêneros_explícitos', 'generos_explicitos', 'gêneros explícitos', 'generos explicitos'], split: true },
+            { key: 'demografia', param: 'demografia', select: document.getElementById('filter-demografia'), fields: ['demografia'], split: true },
+            { key: 'temporada', param: 'temporada', select: document.getElementById('filter-temporada'), fields: ['temporada', 'season'], split: false },
+            { key: 'ano', param: 'ano', select: document.getElementById('filter-ano'), fields: ['ano', 'year', 'ano de lançamento', 'ano_lancamento'], split: false },
+            { key: 'idioma', param: 'idioma', select: document.getElementById('filter-idioma'), fields: ['idioma', 'idiomas', 'audio', 'áudio', 'tipo de áudio', 'tipo_audio'], split: true },
+            { key: 'tipo', param: 'tipo', select: document.getElementById('filter-tipo'), fields: ['tipo', 'type'], split: false }
+        ];
 
-        // --- FILTROS ---
-        // Os nomes abaixo aceitam cabeçalhos comuns da planilha.
-        function normalizeHeader(value) {
-            return String(value).trim().toLocaleLowerCase('pt-BR')
-                .normalize('NFD').replace(/[\\u0300-\\u036f]/g, '')
-                .replace(/[_\\s]+/g, ' ');
+        /* ================= FUNÇÕES AUXILIARES ================= */
+
+        // Minúsculas, sem acento e com espaços/underscores padronizados
+        function norm(value) {
+            return String(value == null ? '' : value)
+                .trim()
+                .toLocaleLowerCase('pt-BR')
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/[_\s]+/g, ' ');
         }
 
+        // Lê uma coluna aceitando várias grafias do cabeçalho
         function getField(item, names) {
-            const wanted = names.map(normalizeHeader);
-            const key = Object.keys(item).find(k => wanted.includes(normalizeHeader(k)));
+            const wanted = names.map(norm);
+            const key = Object.keys(item).find(k => wanted.includes(norm(k)));
             return key !== undefined && item[key] != null ? String(item[key]).trim() : '';
         }
 
-        function setupFilters() {
-            const definitions = [
-                { select: filterGenero, fields: ['gênero', 'genero'], split: true },
-                { select: filterTema, fields: ['tema'], split: true },
-                { select: filterExplicito, fields: ['gêneros_explícitos', 'generos_explicitos', 'gêneros explícitos', 'generos explicitos'], split: true },
-                { select: filterDemografia, fields: ['demografia'], split: true },
-                { select: filterTemporada, fields: ['temporada', 'season'], split: false },
-                { select: filterAno, fields: ['ano', 'year', 'ano de lançamento', 'ano_lancamento'], split: false },
-                { select: filterIdioma, fields: ['idioma', 'idiomas', 'audio', 'áudio', 'tipo de áudio', 'tipo_audio'], split: true }
-            ];
+        // Só aceita links http(s) ou do próprio site (evita "javascript:" vindo da planilha)
+        function linkSeguro(link) {
+            if (!link) return '';
+            const l = String(link).trim();
+            if (/^(https?:\/\/|\/|\.\/|[\w\-%À-ÿ]+\.html)/i.test(l)) return l;
+            return '';
+        }
 
-            definitions.forEach(def => {
-                const values = new Set();
-                allData.forEach(item => {
-                    const value = getField(item, def.fields);
-                    (def.split ? value.split(',') : [value])
-                        .map(v => v.trim())
-                        .filter(Boolean)
-                        .forEach(v => values.add(v));
-                });
+        function criarElemento(tag, classe, texto) {
+            const e = document.createElement(tag);
+            if (classe) e.className = classe;
+            if (texto !== undefined) e.textContent = texto;
+            return e;
+        }
 
-                [...values]
-                    .sort((a, b) => {
-                        const ordem = {
-                            'inverno': 1,
-                            'primavera': 2,
-                            'verão': 3,
-                            'outono': 4
-                        };
+        function mostrarMensagem(texto, erro) {
+            animeListEl.innerHTML = '';
+            animeListEl.appendChild(criarElemento('div', 'mensagem' + (erro ? ' erro' : ''), texto));
+            pagination.innerHTML = '';
+        }
 
-                        if (ordem[a.toLowerCase()] && ordem[b.toLowerCase()]) {
-                            return ordem[a.toLowerCase()] - ordem[b.toLowerCase()];
-                        }
+        // Organiza cada linha da planilha uma vez só (evita refazer a leitura a cada filtro)
+        function preparar(item) {
+            const pronto = {
+                nome: getField(item, ['nome']),
+                link: linkSeguro(getField(item, ['link'])),
+                capa: getField(item, ['capa']),
+                valores: {}
+            };
+            pronto.nomeNorm = norm(pronto.nome);
+            pronto.altNorm = norm(getField(item, ['nome_alternativo', 'nome alternativo']));
 
-                        return a.localeCompare(b, 'pt-BR');
-                    })
-                    .forEach(value => def.select.add(new Option(value, value)));
+            filtros.forEach(f => {
+                const bruto = getField(item, f.fields);
+                const partes = f.split ? bruto.split(',') : [bruto];
+                pronto.valores[f.key] = partes.map(v => v.trim()).filter(Boolean);
+            });
+            return pronto;
+        }
+
+        /* ================= CARREGA PLANILHA ================= */
+        mostrarMensagem('Carregando...', false);
+
+        fetch(sheetUrl)
+            .then(r => {
+                if (!r.ok) throw new Error('Resposta ' + r.status);
+                return r.text();
+            })
+            .then(csv => {
+                const data = Papa.parse(csv, { header: true, skipEmptyLines: true }).data;
+                allData = data
+                    .map(preparar)
+                    .filter(d => d.nome && d.link && d.capa)
+                    .reverse();
+
+                if (allData.length === 0) {
+                    mostrarMensagem('Nenhum anime disponível por enquanto.', false);
+                    return;
+                }
+
+                setupFilters();
+                loadFromURL();
+            })
+            .catch(err => {
+                console.error('Erro ao carregar a planilha:', err);
+                mostrarMensagem('Não foi possível carregar a lista. Tente novamente mais tarde.', true);
             });
 
-            [searchInput, ...definitions.map(def => def.select)].forEach(el => {
-                el.addEventListener('input', reapplyAndUpdateURL);
-                el.addEventListener('change', reapplyAndUpdateURL);
+        /* ================= FILTROS ================= */
+        function setupFilters() {
+            const tipoOrder = { 'tv': 1, 'filme': 2, 'ova': 3, 'ona': 4 };
+            const temporadaOrder = { 'inverno': 1, 'primavera': 2, 'verao': 3, 'outono': 4 };
+
+            filtros.forEach(f => {
+                // chave normalizada -> texto como aparece na planilha (junta "Ação" e "ação")
+                const valores = new Map();
+                allData.forEach(item => {
+                    item.valores[f.key].forEach(v => {
+                        const k = norm(v);
+                        if (!valores.has(k)) valores.set(k, v);
+                    });
+                });
+
+                [...valores.values()]
+                    .sort((a, b) => {
+                        if (f.key === 'temporada') {
+                            return (temporadaOrder[norm(a)] || 99) - (temporadaOrder[norm(b)] || 99) || a.localeCompare(b, 'pt-BR');
+                        }
+                        if (f.key === 'tipo') {
+                            return (tipoOrder[norm(a)] || 99) - (tipoOrder[norm(b)] || 99) || a.localeCompare(b, 'pt-BR');
+                        }
+                        return a.localeCompare(b, 'pt-BR', { numeric: true, sensitivity: 'base' });
+                    })
+                    .forEach(value => f.select.add(new Option(value, value)));
+
+                f.select.addEventListener('change', reapplyAndUpdateURL);
+            });
+
+            // Busca: espera a pessoa parar de digitar um instante
+            let espera;
+            searchInput.addEventListener('input', () => {
+                clearTimeout(espera);
+                espera = setTimeout(reapplyAndUpdateURL, 250);
             });
         }
 
-        // --- APLICA FILTROS ---
+        /* ================= APLICA FILTROS ================= */
         function applyFilters() {
-            const q = searchInput.value.trim().toLowerCase();
+            const q = norm(searchInput.value);
+
             filteredData = allData.filter(item => {
-                const nomePrincipal = (item.nome || '').toLowerCase();
-                const nomeAlternativo = (item.nome_alternativo || '').toLowerCase();
+                const matchesSearch = !q || item.nomeNorm.includes(q) || item.altNorm.includes(q);
+                if (!matchesSearch) return false;
 
-                const matchesSearch = !q ||
-                    nomePrincipal.includes(q) ||
-                    nomeAlternativo.includes(q);
-
-                const matchesGenero = !filterGenero.value || (item.gênero || '').includes(filterGenero.value);
-                const matchesTema = !filterTema.value || (item.tema || '').includes(filterTema.value);
-                const matchesExplicito = !filterExplicito.value || (item.gêneros_explícitos || '').includes(filterExplicito.value);
-                const matchesDemografia = !filterDemografia.value || (item.demografia || '').includes(filterDemografia.value);
-                const temporada = getField(item, ['temporada', 'season']);
-                const ano = getField(item, ['ano', 'year', 'ano de lançamento', 'ano_lancamento']);
-                const idioma = getField(item, ['idioma', 'idiomas', 'audio', 'áudio', 'tipo de áudio', 'tipo_audio']);
-                const matchesTemporada = !filterTemporada.value || temporada.toLocaleLowerCase('pt-BR') === filterTemporada.value.toLocaleLowerCase('pt-BR');
-                const matchesAno = !filterAno.value || ano === filterAno.value;
-                const matchesIdioma = !filterIdioma.value || idioma.split(',').map(v => v.trim().toLocaleLowerCase('pt-BR')).includes(filterIdioma.value.toLocaleLowerCase('pt-BR'));
-                return matchesSearch && matchesGenero && matchesTema && matchesExplicito &&
-                    matchesDemografia && matchesTemporada && matchesAno && matchesIdioma;
+                // Compara a palavra inteira (Drama não acha Melodrama)
+                return filtros.every(f => {
+                    if (!f.select.value) return true;
+                    return item.valores[f.key].some(v => norm(v) === norm(f.select.value));
+                });
             });
+
+            // Mantém a página dentro do limite (ex.: #p=99)
+            const totalPages = Math.max(1, Math.ceil(filteredData.length / itemsPerPage));
+            currentPage = Math.min(Math.max(0, currentPage), totalPages - 1);
 
             renderPage();
             updatePagination();
         }
 
-        // --- RENDERIZA PÁGINA ---
+        /* ================= RENDERIZA PÁGINA ================= */
         function renderPage() {
+            if (filteredData.length === 0) {
+                mostrarMensagem('Nenhum anime encontrado.', false);
+                return;
+            }
+
             animeListEl.innerHTML = '';
             const start = currentPage * itemsPerPage;
             const pageItems = filteredData.slice(start, start + itemsPerPage);
@@ -560,29 +619,28 @@
                 card.className = 'anime-card';
                 card.href = anime.link;
 
-                card.innerHTML = `
-            <img src="${anime.capa}" alt="${anime.nome}">
-            <div class="anime-title">${anime.nome}</div>
-        `;
+                const img = document.createElement('img');
+                img.src = anime.capa;
+                img.alt = anime.nome;
+                img.loading = 'lazy';
+
+                card.append(img, criarElemento('div', 'anime-title', anime.nome));
                 animeListEl.appendChild(card);
             });
         }
 
-        // --- CLIQUE NOS BOTÕES ---
+        /* ================= PAGINAÇÃO ================= */
         pagination.addEventListener('click', e => {
             const btn = e.target.closest('button');
             if (!btn) return;
 
             const page = Number(btn.dataset.page);
-
-            // bloqueia botão inválido (isso evita o erro)
-            if (Number.isNaN(page)) return;
-            if (page < 0) return;
+            if (Number.isNaN(page) || page < 0) return;
 
             currentPage = page;
             renderPage();
             updatePagination();
-            updateURL();
+            updateURL(true); // clique de página entra no histórico (botão Voltar funciona)
 
             window.scrollTo({ top: 0, behavior: 'smooth' });
         });
@@ -602,6 +660,7 @@
             // ANTERIOR (só aparece se não for primeira página)
             if (currentPage > 0) {
                 const prev = document.createElement('button');
+                prev.type = 'button';
                 prev.textContent = 'Anterior';
                 prev.dataset.page = currentPage - 1;
                 pagination.appendChild(prev);
@@ -610,80 +669,101 @@
             // números
             for (let i = start; i <= end; i++) {
                 const btn = document.createElement('button');
+                btn.type = 'button';
                 btn.textContent = i + 1;
                 btn.dataset.page = i;
 
-                if (i === currentPage) btn.classList.add('active');
+                if (i === currentPage) {
+                    btn.classList.add('active');
+                    btn.setAttribute('aria-current', 'page');
+                }
                 pagination.appendChild(btn);
             }
 
             // PRÓXIMO (só aparece se não for última página)
             if (currentPage < totalPages - 1) {
                 const next = document.createElement('button');
+                next.type = 'button';
                 next.textContent = 'Próximo';
                 next.dataset.page = currentPage + 1;
                 pagination.appendChild(next);
             }
         }
 
-        // --- ATUALIZA URL ---
-        function updateURL() {
-            const params = new URLSearchParams();
-            if (searchInput.value) params.set('q', searchInput.value);
-            if (filterGenero.value) params.set('genero', filterGenero.value);
-            if (filterTema.value) params.set('tema', filterTema.value);
-            if (filterExplicito.value) params.set('explicito', filterExplicito.value);
-            if (filterDemografia.value) params.set('demografia', filterDemografia.value);
-            if (filterTemporada.value) params.set('temporada', filterTemporada.value);
-            if (filterAno.value) params.set('ano', filterAno.value);
-            if (filterIdioma.value) params.set('idioma', filterIdioma.value);
-            if (currentPage > 0) params.set('p', currentPage + 1);
-            window.location.hash = params.toString() ? '#' + params.toString() : '';
+        /* ================= ENDEREÇO (#...) ================= */
+        function hashDaPagina() {
+            return new URLSearchParams(window.location.hash.slice(1)).toString();
         }
 
-        // --- CARREGAR VIA URL ---
+        // novoPasso = true: cria um passo no histórico (troca de página)
+        // novoPasso = false: só atualiza o endereço (busca e filtros), sem encher o histórico
+        function updateURL(novoPasso) {
+            const params = new URLSearchParams();
+            if (searchInput.value) params.set('q', searchInput.value);
+            filtros.forEach(f => {
+                if (f.select.value) params.set(f.param, f.select.value);
+            });
+            if (currentPage > 0) params.set('p', currentPage + 1);
+
+            const texto = params.toString();
+            hashAtual = texto;
+
+            const semHash = window.location.pathname + window.location.search;
+            if (novoPasso) {
+                if (texto) window.location.hash = texto;
+                else history.pushState(null, '', semHash);
+            } else {
+                history.replaceState(null, '', texto ? '#' + texto : semHash);
+            }
+        }
+
+        // Lê o endereço e ajusta busca, filtros e página
         function loadFromURL() {
             const params = new URLSearchParams(window.location.hash.slice(1));
             searchInput.value = params.get('q') || '';
-            filterGenero.value = params.get('genero') || '';
-            filterTema.value = params.get('tema') || '';
-            filterExplicito.value = params.get('explicito') || '';
-            filterDemografia.value = params.get('demografia') || '';
-            filterTemporada.value = params.get('temporada') || '';
-            filterAno.value = params.get('ano') || '';
-            filterIdioma.value = params.get('idioma') || '';
-            currentPage = Math.max(0, (parseInt(params.get('p')) || 1) - 1);
+            filtros.forEach(f => {
+                f.select.value = params.get(f.param) || '';
+            });
+            currentPage = Math.max(0, (parseInt(params.get('p'), 10) || 1) - 1);
+            hashAtual = hashDaPagina();
             applyFilters();
         }
 
         function reapplyAndUpdateURL() {
             currentPage = 0;
             applyFilters();
-            updateURL();
+            updateURL(false);
         }
 
-        // --- HASHCHANGE ---
-        window.addEventListener('hashchange', loadFromURL);
+        // Botão Voltar/Avançar ou endereço editado à mão (ignora as mudanças feitas pela própria página)
+        window.addEventListener('hashchange', () => {
+            if (!allData.length) return;
+            if (hashDaPagina() === hashAtual) return;
+            loadFromURL();
+        });
     </script>
 
     <script>(function (s) { s.dataset.zone = '10964953', s.src = 'https://n6wxm.com/vignette.min.js' })([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
 
 
-    <!-- SEU PRÓXIMO BLOCO DE CÓDIGO -->
     <div id="frame" style="width: 100%;margin: auto;position: relative; z-index: 99998;">
-        <iframe data-aa='2409970' src='//acceptable.a-ads.com/2409970/?size=Adaptive'
-            style='border:0; padding:0; width:70%; height:auto; overflow:hidden;display: block;margin: auto'></iframe>
+        <iframe title="Publicidade" data-aa='2409970' src='//acceptable.a-ads.com/2409970/?size=Adaptive'
+            style='border:0; padding:0; width:70%; height:150px; overflow:hidden;display: block;margin: auto'></iframe>
     </div><br>
 
 
     <div>
-        <!-- Exemplo de inclusão do rodapé com JavaScript -->
+        <!-- Inclusão do rodapé com JavaScript -->
         <script>
             fetch('footer.html')
-                .then(response => response.text())
+                .then(response => {
+                    if (!response.ok) throw new Error(response.status);
+                    return response.text();
+                })
                 .then(data => {
                     document.body.insertAdjacentHTML('beforeend', data);
-                });
+                })
+                .catch(error => console.error('Rodapé não carregou:', error));
         </script>
     </div>
 

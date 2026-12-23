@@ -5,8 +5,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>🛠️ Corrigir Episódio | JSY ANIME</title>
+    <meta name="description" content="Encontrou um problema em um episódio do JSY ANIME? Informe o anime, o episódio e o problema nos comentários para que seja corrigido.">
     <link rel="icon" href="jose.ico" type="image/x-icon">
     <meta property="og:title" content="🛠️ Corrigir Episódio - JSY ANIME">
+    <meta property="og:description" content="Avise sobre problemas em episódios do JSY ANIME para que sejam corrigidos.">
     <meta property="og:image" content="https://j-s-fo.github.io/foto/JOSE%20STATUS%20ANIME.png">
     <meta property="og:url" content="https://bit.ly/JSY-ANIME">
     <meta property="og:type" content="website">
@@ -22,6 +24,108 @@
             font-family: Arial, sans-serif;
             background-color: #111;
             color: #fff;
+        }
+
+        /* MENU */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .menu {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #1a1a1a;
+            padding: 10px 20px;
+            position: relative;
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: bold;
+            color: #ff4757;
+        }
+
+        .logo a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .logo a:hover {
+            opacity: 0.8;
+        }
+
+        .menu-links {
+            display: flex;
+            list-style: none;
+            gap: 15px;
+            margin: 0;
+            padding: 0;
+        }
+
+        .menu-links li a {
+            text-decoration: none;
+            color: #fff;
+            font-size: 14px;
+            transition: color 0.3s;
+        }
+
+        .menu-links li a:hover {
+            color: #1dd1a1;
+        }
+
+        .menu-links li a.atual {
+            color: #ff0000;
+        }
+
+        .menu-toggle {
+            display: none;
+            font-size: 26px;
+            color: #fff;
+            cursor: pointer;
+            background: none;
+            border: none;
+            padding: 0;
+            line-height: 1;
+        }
+
+        /* Versão para celular */
+        @media (max-width: 768px) {
+            .menu-toggle {
+                display: block;
+            }
+
+            .menu-links {
+                display: none;
+                flex-direction: column;
+                background-color: #1a1a1a;
+                position: absolute;
+                top: 60px;
+                right: 20px;
+                width: 160px;
+                padding: 10px;
+                border-radius: 8px;
+                box-shadow: 0 0 10px #000;
+            }
+
+            .menu-links.active {
+                display: flex;
+            }
+        }
+
+        .anuncio {
+            color: #00ffea;
+            text-align: center;
+            padding: 12px 10px;
+            font-size: 15px;
+            font-weight: bold;
+        }
+
+        .anuncio a {
+            color: #ff0000;
+            text-decoration: underline;
         }
 
         /* CONTEÚDO */
@@ -49,6 +153,50 @@
 
         .regras ul {
             padding-left: 20px;
+        }
+
+        .problemas {
+            margin-bottom: 20px;
+        }
+
+        .problemas h3,
+        .modelo h3 {
+            color: #e6b800;
+        }
+
+        .problema {
+            background-color: #222;
+            border-left: 4px solid #e6b800;
+            padding: 12px 15px;
+            border-radius: 7px;
+            margin: 10px 0;
+        }
+
+        .problema strong {
+            color: #fff;
+            font-size: 16px;
+        }
+
+        .problema p {
+            color: #ccc;
+            margin: 7px 0 0;
+            line-height: 1.5;
+        }
+
+        .modelo {
+            background-color: #2b2b2b;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .modelo p {
+            background-color: #171717;
+            padding: 12px;
+            border-radius: 6px;
+            color: #ddd;
+            line-height: 1.7;
+            word-break: break-word;
         }
 
         .footer {
@@ -144,7 +292,7 @@
             transform: scale(1.2);
         }
 
-        /* NOVO MENU DE LINKS */
+        /* MENU DE LINKS DO RODAPÉ */
         .footer-menu {
             margin: 10px 0 15px;
         }
@@ -168,50 +316,6 @@
             font-size: 0.9em;
             color: #777;
         }
-
-        .problemas {
-            margin-bottom: 20px;
-        }
-
-        .problemas h3,
-        .modelo h3 {
-            color: #e6b800;
-        }
-
-        .problema {
-            background-color: #222;
-            border-left: 4px solid #e6b800;
-            padding: 12px 15px;
-            border-radius: 7px;
-            margin: 10px 0;
-        }
-
-        .problema strong {
-            color: #fff;
-            font-size: 16px;
-        }
-
-        .problema p {
-            color: #ccc;
-            margin: 7px 0 0;
-            line-height: 1.5;
-        }
-
-        .modelo {
-            background-color: #2b2b2b;
-            padding: 15px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-        }
-
-        .modelo p {
-            background-color: #171717;
-            padding: 12px;
-            border-radius: 6px;
-            color: #ddd;
-            line-height: 1.7;
-            word-break: break-word;
-        }
     </style>
 </head>
 
@@ -223,7 +327,8 @@
             <div class="logo">
                 <a href="/" class="logo-link">JSY ANIME</a>
             </div>
-            <div class="menu-toggle" id="menu-toggle">&#9776;</div>
+            <button type="button" class="menu-toggle" id="menu-toggle" aria-label="Abrir menu" aria-expanded="false"
+                aria-controls="menu-links">&#9776;</button>
             <ul class="menu-links" id="menu-links">
                 <li><a href="/">🏠 Início</a></li>
                 <li><a href="calendario.html">📅 Calendário</a></li>
@@ -231,117 +336,21 @@
                 <li><a href="em-breve.html">⏳ Em Breve</a></li>
                 <li><a href="lista-anime.html">🔍 Lista de Anime</a></li>
                 <li><a href="Pedido-de-Anime.html">📝 Pedido de Anime</a></li>
-                <li><a href="Corrigir-Episodio.html" style="color: #ff0000;">🛠️ Corrigir Episódio</a></li>
+                <li><a href="Corrigir-Episodio.html" class="atual">🛠️ Corrigir Episódio</a></li>
             </ul>
         </nav>
-        <style>
-            body {
-                margin: 0;
-                font-family: Arial, sans-serif;
-                background-color: #111;
-                color: #fff;
-            }
-
-            .menu {
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                background-color: #1a1a1a;
-                padding: 10px 20px;
-                position: sticky;
-                top: 0;
-                z-index: 1000;
-            }
-
-            .logo {
-                font-size: 20px;
-                font-weight: bold;
-                color: #ff4757;
-            }
-
-            .logo a {
-                color: inherit;
-                /* mantém a cor original */
-                text-decoration: none;
-                /* remove sublinhado */
-            }
-
-            .logo a:hover {
-                opacity: 0.8;
-                /* opcional: efeito no hover */
-            }
-
-            .menu-links {
-                display: flex;
-                list-style: none;
-                gap: 15px;
-                margin: 0;
-                padding: 0;
-            }
-
-            .menu-links li a {
-                text-decoration: none;
-                color: #fff;
-                font-size: 14px;
-                transition: color 0.3s;
-            }
-
-            .menu-links li a:hover {
-                color: #1dd1a1;
-            }
-
-            .menu-toggle {
-                display: none;
-                font-size: 26px;
-                color: #fff;
-                cursor: pointer;
-            }
-
-            /* Versão para celular */
-            @media (max-width: 768px) {
-                .menu-toggle {
-                    display: block;
-                }
-
-                .menu-links {
-                    display: none;
-                    flex-direction: column;
-                    background-color: #1a1a1a;
-                    position: absolute;
-                    top: 60px;
-                    right: 20px;
-                    width: 160px;
-                    padding: 10px;
-                    border-radius: 8px;
-                    box-shadow: 0 0 10px #000;
-                }
-
-                .menu-links.active {
-                    display: flex;
-                }
-            }
-
-            .anuncio {
-
-                color: #00ffea;
-                text-align: center;
-                padding: 12px 10px;
-                font-size: 15px;
-                font-weight: bold;
-            }
-
-            .anuncio a {
-                color: #ff0000;
-                text-decoration: underline;
-            }
-        </style>
     </header>
 
     <script>
         // Menu toggle no celular
-        document.getElementById('menu-toggle').onclick = function () {
-            document.getElementById('menu-links').classList.toggle('active');
-        };
+        (function () {
+            const botao = document.getElementById('menu-toggle');
+            const links = document.getElementById('menu-links');
+            botao.addEventListener('click', function () {
+                const aberto = links.classList.toggle('active');
+                botao.setAttribute('aria-expanded', aberto ? 'true' : 'false');
+            });
+        })();
     </script>
 
     <div class="anuncio">
@@ -403,10 +412,9 @@
             </p>
         </div>
 
-        <!-- Commentbox -->
-        <div id="disqus_thread"></div>
+        <!-- Comentários (CommentBox) -->
         <div class="commentbox"></div>
-        <script src="https://unpkg.com/commentbox.io/dist/commentBox.min.js"></script>
+        <script src="https://unpkg.com/commentbox.io@2.1.0/dist/commentBox.min.js"></script>
         <script>
             commentBox('5704043783520256-proj', {
                 textColor: '#fff'
@@ -416,33 +424,37 @@
 
     <br>
     <div id="frame" style="width: 100%;margin: auto;position: relative; z-index: 99998;">
-        <iframe data-aa='2409970' src='//acceptable.a-ads.com/2409970/?size=Adaptive'
-            style='border:0; padding:0; width:70%; height:auto; overflow:hidden;display: block;margin: auto'></iframe>
+        <iframe title="Publicidade" data-aa='2409970' src='//acceptable.a-ads.com/2409970/?size=Adaptive'
+            style='border:0; padding:0; width:70%; height:150px; overflow:hidden;display: block;margin: auto'></iframe>
     </div>
     <br>
-    <div class="container" id="Anime">
+    <div class="container">
         <div class="regras">
             <h3>📌 Importante</h3>
             <p>
-                Os comentários serão analisados pela administração. 
+                Os comentários serão analisados pela administração.
                 Informe corretamente o anime, episódio, tipo de problema e link
                 para facilitar a correção.
             </p>
         </div>
     </div>
 
-        <div>
-            <!-- Exemplo de inclusão do rodapé com JavaScript -->
-            <script>
-                fetch('footer.html')
-                    .then(response => response.text())
-                    .then(data => {
-                        document.body.insertAdjacentHTML('beforeend', data);
-                    });
-            </script>
-        </div>
+    <div>
+        <!-- Inclusão do rodapé com JavaScript -->
+        <script>
+            fetch('footer.html')
+                .then(response => {
+                    if (!response.ok) throw new Error(response.status);
+                    return response.text();
+                })
+                .then(data => {
+                    document.body.insertAdjacentHTML('beforeend', data);
+                })
+                .catch(error => console.error('Rodapé não carregou:', error));
+        </script>
+    </div>
 
-        <script>(function(s){s.dataset.zone='10964953',s.src='https://n6wxm.com/vignette.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
+    <script>(function (s) { s.dataset.zone = '10964953', s.src = 'https://n6wxm.com/vignette.min.js' })([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
 
 </body>
 
